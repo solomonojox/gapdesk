@@ -1,0 +1,312 @@
+import React, { useState, ChangeEvent, useEffect } from 'react';
+import { ArrowLeft } from 'lucide-react';
+import Select from 'react-select';
+import { ContactFormData } from '../../../types/contactFormType';
+
+type ContactFormProps = {
+    editData: ContactFormData;
+    isOpen: boolean;
+    onClose: () => void;
+    setEditData?: (data: ContactFormData | null) => void;
+};
+
+// Options for select fields
+const roleOptions = [
+    { value: 'admin', label: 'Admin' },
+    { value: 'user', label: 'User' },
+    { value: 'manager', label: 'Manager' },
+];
+
+const locationOptions = [
+    { value: 'lagos', label: 'Lagos' },
+    { value: 'abuja', label: 'Abuja' },
+    { value: 'kano', label: 'Kano' },
+];
+
+const departmentOptions = [
+    { value: 'it', label: 'IT' },
+    { value: 'hr', label: 'HR' },
+    { value: 'finance', label: 'Finance' },
+];
+
+const levelOptions = [
+    { value: 'junior', label: 'Junior' },
+    { value: 'senior', label: 'Senior' },
+    { value: 'lead', label: 'Lead' },
+];
+
+const ContactForm: React.FC<ContactFormProps> = ({ editData, isOpen, onClose, setEditData }) => {
+    const [formData, setFormData] = useState<ContactFormData>({
+        id: '',
+        firstName: '',
+        lastName: '',
+        userRole: '',
+        username: '',
+        password: '',
+        confirmPassword: '',
+        pfn: '',
+        location: '',
+        department: '',
+        level: '',
+        sageUsername: '',
+        designation: '',
+        phoneNumber: '',
+        email: '',
+    });
+
+    useEffect(() => {
+        if (editData) {
+            // Map editData labels to corresponding option values
+            setFormData({
+                ...editData,
+                userRole: roleOptions.find((opt) => opt.label === editData.userRole)?.value || '',
+                location: locationOptions.find((opt) => opt.label === editData.location)?.value || '',
+                department: departmentOptions.find((opt) => opt.label === editData.department)?.value || '',
+                level: levelOptions.find((opt) => opt.label === editData.level)?.value || '',
+            });
+        }
+    }, [editData]);
+
+    console.log('Form Data:', formData);
+
+    const handleInputChange = (e: ChangeEvent<HTMLInputElement>): void => {
+        const { name, value } = e.target;
+        setFormData((prev) => ({
+            ...prev,
+            [name]: value,
+        }));
+    };
+
+    const handleSelectChange = (name: string, selectedOption: any): void => {
+        setFormData((prev) => ({
+            ...prev,
+            [name]: selectedOption ? selectedOption.value : '',
+        }));
+    };
+
+    const handleCancel = (): void => {
+        onClose();
+    };
+
+    const handleCreate = (): void => {
+        console.log('Create clicked', formData);
+        // Handle create logic here
+    };
+
+    // Helper function to get the current selected option
+    const getSelectedOption = (options: any[], value: string) => {
+        return options.find((option) => option.value === value) || null;
+    };
+
+    return (
+        <div className="p-4">
+            {/* Header */}
+            <div className="flex items-center mb-8">
+                <button
+                    onClick={() => {onClose(); setEditData?.(null);}}
+                    className="mr-4 p-1 hover:bg-gray-100 rounded-full transition-colors"
+                >
+                    <ArrowLeft className="w-5 h-5 text-gray-600" />
+                </button>
+                <div>
+                    <h1 className="text-xl font-medium text-gray-900">Add Contact</h1>
+                    <p className="text-gray-600 text-xs">Create a new user contact</p>
+                </div>
+            </div>
+
+            <div className="space-y-4">
+                {/* First Name and Last Name Row */}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <label className="block text-sm font-medium text-gray-700 mb-2">First Name</label>
+                        <input
+                            type="text"
+                            name="firstName"
+                            value={formData.firstName}
+                            onChange={handleInputChange}
+                            placeholder="First name"
+                            className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary placeholder-gray-400 text-sm"
+                        />
+                    </div>
+                    <div>
+                        <label className="block text-sm font-medium text-gray-700 mb-2">Last Name</label>
+                        <input
+                            type="text"
+                            name="lastName"
+                            value={formData.lastName}
+                            onChange={handleInputChange}
+                            placeholder="Last name"
+                            className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary placeholder-gray-400 text-sm"
+                        />
+                    </div>
+                </div>
+
+                {/* User Role and Username Row */}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <label className="block text-sm font-medium text-gray-700 mb-2">User Role</label>
+                        <Select
+                            name="userRole"
+                            value={getSelectedOption(roleOptions, formData.userRole)}
+                            onChange={(selectedOption) => handleSelectChange('userRole', selectedOption)}
+                            options={roleOptions}
+                            placeholder="Select role"
+                            className="text-sm"
+                        />
+                    </div>
+                    <div>
+                        <label className="block text-sm font-medium text-gray-700 mb-2">Username</label>
+                        <input
+                            type="text"
+                            name="username"
+                            value={formData.username}
+                            onChange={handleInputChange}
+                            placeholder="Username"
+                            className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary placeholder-gray-400 text-sm"
+                        />
+                    </div>
+                </div>
+
+                {/* Password and Confirm Password Row */}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <label className="block text-sm font-medium text-gray-700 mb-2">Password</label>
+                        <input
+                            type="password"
+                            name="password"
+                            value={formData.password}
+                            onChange={handleInputChange}
+                            placeholder="Password"
+                            className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary placeholder-gray-400 text-sm"
+                        />
+                    </div>
+                    <div>
+                        <label className="block text-sm font-medium text-gray-700 mb-2">Confirm Password</label>
+                        <input
+                            type="password"
+                            name="confirmPassword"
+                            value={formData.confirmPassword}
+                            onChange={handleInputChange}
+                            placeholder="Confirm password"
+                            className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary placeholder-gray-400 text-sm"
+                        />
+                    </div>
+                </div>
+
+                {/* PFN and Location Row */}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <label className="block text-sm font-medium text-gray-700 mb-2">PFN</label>
+                        <input
+                            type="text"
+                            name="pfn"
+                            value={formData.pfn}
+                            onChange={handleInputChange}
+                            placeholder="PFN"
+                            className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary placeholder-gray-400 text-sm"
+                        />
+                    </div>
+                    <div>
+                        <label className="block text-sm font-medium text-gray-700 mb-2">Location</label>
+                        <Select
+                            name="location"
+                            value={getSelectedOption(locationOptions, formData.location)}
+                            onChange={(selectedOption) => handleSelectChange('location', selectedOption)}
+                            options={locationOptions}
+                            placeholder="Select location"
+                            className="text-sm"
+                        />
+                    </div>
+                </div>
+
+                {/* Department and Level Row */}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <label className="block text-sm font-medium text-gray-700 mb-2">Department</label>
+                        <Select
+                            name="department"
+                            value={getSelectedOption(departmentOptions, formData.department)}
+                            onChange={(selectedOption) => handleSelectChange('department', selectedOption)}
+                            options={departmentOptions}
+                            placeholder="Select department"
+                            className="text-sm"
+                        />
+                    </div>
+                    <div>
+                        <label className="block text-sm font-medium text-gray-700 mb-2">Level</label>
+                        <Select
+                            name="level"
+                            value={getSelectedOption(levelOptions, formData.level)}
+                            onChange={(selectedOption) => handleSelectChange('level', selectedOption)}
+                            options={levelOptions}
+                            placeholder="Select level"
+                            className="text-sm"
+                        />
+                    </div>
+                </div>
+
+                {/* Sage Username and Designation Row */}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <label className="block text-sm font-medium text-gray-700 mb-2">
+                            Sage Username (Optional)
+                        </label>
+                        <input
+                            type="text"
+                            name="sageUsername"
+                            value={formData.sageUsername}
+                            onChange={handleInputChange}
+                            placeholder="Sage username"
+                            className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary placeholder-gray-400 text-sm"
+                        />
+                    </div>
+                    <div>
+                        <label className="block text-sm font-medium text-gray-700 mb-2">Designation</label>
+                        <input
+                            type="text"
+                            name="designation"
+                            value={formData.designation}
+                            onChange={handleInputChange}
+                            placeholder="Designation"
+                            className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary placeholder-gray-400 text-sm"
+                        />
+                    </div>
+                </div>
+
+                {/* Phone Number Row */}
+                <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                    <div>
+                        <label className="block text-sm font-medium text-gray-700 mb-2">Phone Number</label>
+                        <input
+                            type="tel"
+                            name="phoneNumber"
+                            value={formData.phoneNumber}
+                            onChange={handleInputChange}
+                            placeholder="Phone number"
+                            className="w-full px-3 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary placeholder-gray-400 text-sm"
+                        />
+                    </div>
+                    <div></div>
+                </div>
+            </div>
+
+            {/* Action Buttons */}
+            <div className="flex justify-end space-x-4 mt-8">
+                <button
+                    onClick={handleCancel}
+                    className="px-6 py-2 border border-gray-300 text-gray-700 rounded-md hover:bg-gray-100 focus:outline-none focus:ring-2 focus:ring-gray-500 focus:ring-offset-2 transition-colors text-sm"
+                >
+                    Cancel
+                </button>
+                <button
+                    onClick={handleCreate}
+                    className="px-6 py-2 bg-primary text-white rounded-md hover:bg-primaryHover focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2 transition-colors text-sm"
+                >
+                    Create
+                </button>
+            </div>
+        </div>
+    );
+};
+
+export default ContactForm;
