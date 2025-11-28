@@ -5,8 +5,30 @@ export const RoleAndPermissionsService = {
     getAllUnAssignedClaims: async (): Promise<any[]> => {
         try {
             const response = await api.get("/admin/api/Role/GetAllUnAssignedClaims");
+            // console.log(response.data)
+            return response.data;
+        } catch (error: any) {
+            console.log(error);
+            throw error
+        }
+    },
+
+    getAllRoles: async (): Promise<any[]> => {
+        try {
+            const response = await api.get("/admin/api/Role");
             console.log(response.data)
             return response.data;
+        } catch (error: any) {
+            console.log(error);
+            throw error
+        }
+    },
+
+    getRoleClaimsById: async (roleId: string): Promise<any[]> => {
+        try {
+            const response = await api.get(`/admin/api/Role/GetRoleClaims/${roleId}`);
+            // console.log(response.data)
+            return response.data.roleClaims;
         } catch (error: any) {
             console.log(error);
             throw error

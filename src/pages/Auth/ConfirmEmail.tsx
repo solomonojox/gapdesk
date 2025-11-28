@@ -15,7 +15,7 @@ const ConfirmEmail = () => {
 
   // Countdown timer
   useEffect(() => {
-    let timer;
+    let timer: any;
     if (countdown > 0) {
       timer = setTimeout(() => setCountdown(countdown - 1), 1000);
     } else {
@@ -24,7 +24,7 @@ const ConfirmEmail = () => {
     return () => clearTimeout(timer);
   }, [countdown]);
 
-  const handleInputChange = (index, value) => {
+  const handleInputChange = (index: any, value: any) => {
     // Only allow numbers
     if (!/^\d*$/.test(value)) return;
 
@@ -43,7 +43,7 @@ const ConfirmEmail = () => {
     }
   };
 
-  const handleKeyDown = (index, e) => {
+  const handleKeyDown = (index: any, e: React.KeyboardEvent) => {
     // Handle backspace
     if (e.key === 'Backspace') {
       if (!otp[index] && index > 0) {

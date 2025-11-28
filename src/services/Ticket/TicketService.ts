@@ -42,4 +42,13 @@ export const TicketService = {
             throw error;
         }
     },
+
+    takeAction: async (data: { ticketId?: number, assigneeId?: string, issueTypeId?: number, escalatedTo?: string }, action: string): Promise<any> => {
+        try {
+            const response = await api.post(`/admin/api/Ticket/TicketAction?action=${action}`, data);
+            return response.data;
+        } catch (error) {
+            throw error;
+        }
+    },
 };

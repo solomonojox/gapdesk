@@ -11,9 +11,11 @@ interface ServiceRequestsProps {
     onDelete?: (id: string) => void;
     onEdit?: (data: any) => void;
     setEditData?: (data: AdminUserType | null) => void;
+    onOpenResetPasswordModal?: (userId: string) => void;
+    onOpenBulkUploadModal?: () => void;
 }
 
-const UserManagementList: React.FC<ServiceRequestsProps> = ({ data = [], onOpenUploadModal, onDelete, onEdit, setEditData }) => {
+const UserManagementList: React.FC<ServiceRequestsProps> = ({ data = [], onOpenUploadModal, onDelete, onEdit, setEditData, onOpenResetPasswordModal, onOpenBulkUploadModal }) => {
     const [openUploadModal, setOpenUploadModal] = useState(false);
     const [searchQuery, setSearchQuery] = useState("");
     const [currentPage, setCurrentPage] = useState(1);
@@ -24,12 +26,12 @@ const UserManagementList: React.FC<ServiceRequestsProps> = ({ data = [], onOpenU
     const filteredData = useMemo(() => {
         if (!searchQuery) return data;
 
-        return data.filter((request) =>
+        return data?.filter((request) =>
             Object.values(request).some((value) =>
-                value.toString().toLowerCase().includes(searchQuery.toLowerCase())
+                value.toString()?.toLowerCase().includes(searchQuery.toLowerCase())
             )
         );
-    }, [data, searchQuery]);
+    }, []);
 
     // Pagination logic
     const indexOfLastItem = currentPage * itemsPerPage;
@@ -146,13 +148,13 @@ const UserManagementList: React.FC<ServiceRequestsProps> = ({ data = [], onOpenU
 
                 {/* Action Buttons */}
                 <div className="flex flex-wrap gap-2">
-                    <button
+                    {/* <button
                         onClick={() => setOpenUploadModal(true)}
                         className="flex items-center gap-1 px-3 py-2 text-xs border border-gray-300 rounded-md hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2"
                     >
                         <Upload className="h-3 w-3" />
                         Upload
-                    </button>
+                    </button> */}
 
                     <button
                         onClick={handleExportCSV}
@@ -191,7 +193,7 @@ const UserManagementList: React.FC<ServiceRequestsProps> = ({ data = [], onOpenU
             {/* Action Buttons and Search */}
             <div className="mb-6 w-full flex flex-col md:flex-row gap-4 md:items-center justify-between">
                 {/* Search */}
-                <div className="relative md:w-[90%] w-full">
+                <div className="relative md:w-[80%] w-full">
                     <Search className="absolute left-3 top-1/2 transform -translate-y-1/2 h-4 w-4 text-gray-400" />
                     <input
                         type="text"
@@ -201,6 +203,14 @@ const UserManagementList: React.FC<ServiceRequestsProps> = ({ data = [], onOpenU
                         className="pl-10 pr-4 py-2 border border-gray-300 rounded-md focus:outline-none focus:ring-1 focus:ring-primary focus:border-primary w-full"
                     />
                 </div>
+
+                <button
+                    className="flex gap-2 items-center justify-center text-xs bg-primary text-white hover:bg-primaryHover py-3 px-4 rounded-lg w-40"
+                    onClick={() => { onOpenBulkUploadModal?.() }}
+                >
+                    <Upload className="w-4 h-4" />
+                    Bulk Create
+                </button>
 
                 <button
                     className="flex gap-2 items-center justify-center text-xs bg-primary text-white hover:bg-primaryHover py-3 px-4 rounded-lg w-40"
@@ -247,14 +257,14 @@ const UserManagementList: React.FC<ServiceRequestsProps> = ({ data = [], onOpenU
                                     <div className="flex items-center gap-2">
                                         <button
                                             className="text-blue-600 hover:text-blue-800 flex items-center gap-1"
-                                            // onClick={() => { onEdit?.(user); onOpenUploadModal?.() }}
+                                        // onClick={() => { onEdit?.(user); onOpenUploadModal?.() }}
                                         >
                                             <Edit className="w-4 h-4" />
                                         </button>
                                         <button className="text-red-600 hover:text-red-800 flex items-center gap-1">
                                             <Trash2 className="w-4 h-4" />
                                         </button>
-                                        <button className="text-gray-600 hover:text-gray-800 flex items-center gap-1">
+                                        <button className="text-gray-600 hover:text-gray-800 flex items-center gap-1" onClick={() => onOpenResetPasswordModal?.(user.applicationUserId)}>
                                             <Key className="w-4 h-4" />
                                         </button>
                                     </div>

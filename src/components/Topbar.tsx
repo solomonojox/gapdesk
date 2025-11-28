@@ -2,8 +2,9 @@ import React from 'react';
 import { Menu, Bell, HelpCircle, User } from 'lucide-react';
 import { useAuth } from '../context/useAuth';
 
-const Topbar = ({ toggleMobileSidebar }) => {
+const Topbar = ({ toggleMobileSidebar }: any) => {
   const { user } = useAuth();
+  // console.log(user);
 
   return (
     <div className="bg-white border-b border-gray-200 p-2 flex justify-between items-center z-50">

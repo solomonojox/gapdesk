@@ -65,4 +65,12 @@ export const AdminUserService = {
             throw error;
         }
     },
+
+    resetPasswordByAdmin: async (data: {newPassword: string, userId: string, enforceChangePassword: boolean}): Promise<void> => {
+        try {
+            await api.post(`/customer/api/User/ResetPasswordByAdmin`, data);
+        } catch (error) {
+            throw error;
+        }
+    },
 };

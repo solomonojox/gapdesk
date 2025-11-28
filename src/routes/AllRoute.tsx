@@ -26,14 +26,15 @@ import AddNewUserPassword from '../pages/Auth/AddNewUserPassword';
 
 const ProtectedRoute = ({ children }: { children: React.ReactNode }) => {
   const token = localStorage.getItem('gapdesk_token');
-  return token ? children : children;
+  return token ? children : <Navigate to="/login" replace />;
 };
 
 const AllRoute = () => {
   return (
     <Routes>
       <Route path="*" element={<h1>404</h1>} />
-      <Route path="/" element={<ChooseAccount />} />
+      {/* <Route path="/" element={<ChooseAccount />} /> */}
+      <Route path="/" element={<Navigate to="/dashboard" />} />
       <Route path="/login" element={<Login />} />
       <Route path="/register" element={<Signup />} />
       <Route path="/verify-account" element={<ConfirmEmail />} />

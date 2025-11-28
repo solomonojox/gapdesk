@@ -12,12 +12,21 @@ const Signup = () => {
     const [contactPhoneNumber, setContactPhoneNumber] = useState('');
     const [companyId, setCompanyId] = useState('');
     const [password, setPassword] = useState('');
+    const [confirmPassword, setConfirmPassword] = useState('');
     const [showPassword, setShowPassword] = useState(false);
+    const [showConfirmPassword, setShowConfirmPassword] = useState(false);
     const [loading, setLoading] = useState(false);
     const [emailError, setEmailError] = useState('');
+    const [passwordError, setPasswordError] = useState('');
     const navigate = useNavigate();
 
     const handleSubmit = async () => {
+        // Check if passwords match before submitting
+        if (password !== confirmPassword) {
+            toast.error('Passwords do not match');
+            return;
+        }
+        
         setLoading(true)
         const data = { fullName, email, companyName, contactPhoneNumber, companyID: companyId, password };
         function extractDomain(email: string) {
@@ -74,6 +83,7 @@ const Signup = () => {
         return !commonDomains.includes(domain);
     }
 
+    // Validate email
     useEffect(() => {
         if (!isCompanyEmail(email) && email) {
             setEmailError('Please use a company email');
@@ -82,24 +92,22 @@ const Signup = () => {
         }
     }, [email]);
 
-    const isNotAuthenticated = !fullName || !email || !companyName || !contactPhoneNumber || !companyId || !password || !!emailError;
+    // Validate password match
+    useEffect(() => {
+        if (confirmPassword && password !== confirmPassword) {
+            setPasswordError('Passwords do not match');
+        } else {
+            setPasswordError('');
+        }
+    }, [password, confirmPassword]);
+
+    const isNotAuthenticated = !fullName || !email || !companyName || !contactPhoneNumber || !companyId || !password || !confirmPassword || !!emailError || !!passwordError;
 
     return (
         <div className="min-h-screen flex flex-col lg:flex-row bg-gray-50">
             {/* Left side - Image (hidden on mobile) */}
             <div className="hidden lg:flex lg:w-1/2 bg-gradient-to-br from-primary to-blue-800">
                 <div className="fixed top-0 left-0 w-1/2 h-full flex items-center justify-center ">
-                    {/* <div className="text-white text-center max-w-md">
-                        <div className="mb-8">
-                            <div className="w-32 h-32 bg-white/20 rounded-full flex items-center justify-center mx-auto mb-4">
-                                <svg className="w-16 h-16 text-white" fill="none" stroke="currentColor" viewBox="0 0 24 24">
-                                    <path strokeLinecap="round" strokeLinejoin="round" strokeWidth="2" d="M18 9v3m0 0v3m0-3h3m-3 0h-3m-2-5a4 4 0 11-8 0 4 4 0 018 0zM3 20a6 6 0 0112 0v1H3v-1z" />
-                                </svg>
-                            </div>
-                            <h2 className="text-3xl font-bold mb-2">Join Our Community</h2>
-                            <p className="text-lg opacity-90">Start your journey with us today</p>
-                        </div>
-                    </div> */}
                     <img src={assets.adminsignup} alt="signupImage" className='w-full h-full object-cover' />
                 </div>
             </div>
@@ -141,7 +149,7 @@ const Signup = () => {
                             {/* Email */}
                             <div>
                                 <label htmlFor="email" className="block text-sm font-medium text-gray-700 mb-1 sm:mb-2">
-                                    Email
+                                    Corporate Email
                                 </label>
                                 <input
                                     type="email"
@@ -187,14 +195,14 @@ const Signup = () => {
                             {/* Company ID */}
                             <div>
                                 <label htmlFor="companyId" className="block text-sm font-medium text-gray-700 mb-1 sm:mb-2">
-                                    Company ID
+                                    Company CAC <span className="text-gray-400 text-xs">(optional)</span>
                                 </label>
                                 <input
                                     type="text"
                                     id="companyId"
                                     value={companyId}
                                     onChange={(e) => setCompanyId(e.target.value)}
-                                    placeholder="Enter your company ID"
+                                    placeholder="Enter your company CAC"
                                     className="w-full px-3 py-2 sm:py-2.5 border border-gray-300 rounded-md shadow-sm placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary text-sm sm:text-base"
                                 />
                             </div>
@@ -213,10 +221,31 @@ const Signup = () => {
                                     className="w-full px-3 py-2 sm:py-2.5 border border-gray-300 rounded-md shadow-sm placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary text-sm sm:text-base"
                                 />
                                 {showPassword ? (
-                                    <button className='absolute right-2 bottom-1 transform -translate-y-1/2 text-xs bg-primary text-white px-2 py-0.5 rounded' onClick={() => setShowPassword(!showPassword)}>Hide</button>
+                                    <button type="button" className='absolute right-2 bottom-1 transform -translate-y-1/2 text-xs bg-primary text-white px-2 py-0.5 rounded' onClick={() => setShowPassword(!showPassword)}>Hide</button>
                                 ) : (
-                                    <button className='absolute right-2 bottom-1 transform -translate-y-1/2 text-xs bg-primary text-white px-2 py-0.5 rounded' onClick={() => setShowPassword(!showPassword)}>Show</button>
+                                    <button type="button" className='absolute right-2 bottom-1 transform -translate-y-1/2 text-xs bg-primary text-white px-2 py-0.5 rounded' onClick={() => setShowPassword(!showPassword)}>Show</button>
                                 )}
+                            </div>
+
+                            {/* Confirm Password */}
+                            <div className='relative'>
+                                <label htmlFor="confirmPassword" className="block text-sm font-medium text-gray-700 mb-1 sm:mb-2">
+                                    Confirm Password
+                                </label>
+                                <input
+                                    type={showConfirmPassword ? 'text' : 'password'}
+                                    id="confirmPassword"
+                                    value={confirmPassword}
+                                    onChange={(e) => setConfirmPassword(e.target.value)}
+                                    placeholder="Confirm your password"
+                                    className={`w-full px-3 py-2 sm:py-2.5 border rounded-md shadow-sm placeholder-gray-400 focus:outline-none focus:ring-2 focus:ring-primary focus:border-primary text-sm sm:text-base ${passwordError ? 'border-red-500' : 'border-gray-300'}`}
+                                />
+                                {showConfirmPassword ? (
+                                    <button type="button" className='absolute right-2 bottom-1 transform -translate-y-1/2 text-xs bg-primary text-white px-2 py-0.5 rounded' onClick={() => setShowConfirmPassword(!showConfirmPassword)}>Hide</button>
+                                ) : (
+                                    <button type="button" className='absolute right-2 bottom-1 transform -translate-y-1/2 text-xs bg-primary text-white px-2 py-0.5 rounded' onClick={() => setShowConfirmPassword(!showConfirmPassword)}>Show</button>
+                                )}
+                                {passwordError && <p className="text-red-500 text-xs mt-1">{passwordError}</p>}
                             </div>
 
                             {/* Create Account Button */}

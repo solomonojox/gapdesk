@@ -7,6 +7,8 @@ import { fetchAdminUserFailure, fetchAdminUserStart, fetchAdminUserSuccess } fro
 import { AdminUserService } from '../../services/Administration/AdminUserService';
 import { toast } from 'react-toastify';
 import { AdminUserType, AdminUserTypeCreate } from '../../types/adminUserType';
+import ResetPasswordAdminModal from '../modals/ResetPasswordAdminModal';
+import BulkCreateContactModal from '../modals/BulkCreateContactModal';
 
 const UserManagement = () => {
     const dispatch = useDispatch();
@@ -17,7 +19,6 @@ const UserManagement = () => {
         error: fetchError,
     } = useSelector((state: any) => state.getAdminUser);
     const [loading, setLoading] = useState(true);
-    console.log(adminUsers);
 
     useEffect(() => {
         fetchAdminUsers();
@@ -63,6 +64,14 @@ const UserManagement = () => {
 
     const [openUploadModal, setOpenUploadModal] = useState(false);
     const [editData, setEditData] = useState<AdminUserTypeCreate | any>(null);
+    const [isPasswordResetModalOpen, setIsPasswordResetModalOpen] = useState(false);
+    const [userId, setUserId] = useState<string | null>(null);
+    const handleOpenResetPasswordModal = (userId: string) => {
+        setUserId(userId);
+        setIsPasswordResetModalOpen(true);
+    }
+
+    const [bulkUploadModalOpen, setBulkUploadModalOpen] = useState(false);
 
     return (
         <div className="p-4 bg-white rounded-lg border space-y-6">
@@ -83,8 +92,20 @@ const UserManagement = () => {
                     data={adminUsers}
                     onEdit={setEditData}
                     onDelete={() => { }}
+                    onOpenResetPasswordModal={handleOpenResetPasswordModal}
+                    onOpenBulkUploadModal={() => setBulkUploadModalOpen(true)}
                 />
             )}
+
+            <ResetPasswordAdminModal
+                userId={userId} open={isPasswordResetModalOpen}
+                onClose={() => { setIsPasswordResetModalOpen(false); setUserId(null); }}
+            />
+
+            <BulkCreateContactModal
+                isOpen={bulkUploadModalOpen}
+                onClose={() => setBulkUploadModalOpen(false)}
+            />
         </div>
     )
 }

@@ -33,7 +33,7 @@ const ResetPassword = () => {
   const navigate = useNavigate();
   const [searchParams] = useSearchParams()
   const token = searchParams.get("token") || ""
-  console.log(token)
+  // console.log(token)
 
   const validatePassword = (newPassword: string) => {
     if (!newPassword) return {

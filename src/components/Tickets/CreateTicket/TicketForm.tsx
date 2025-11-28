@@ -379,7 +379,7 @@ const TicketForm: React.FC<ticketFormProps> = ({ editData, ticketId, mode = 'cre
                 : 'Provide the necessary information to create a support ticket.'}
             </p>
 
-            <div className="grid grid-cols-2 gap-4">
+            <div className={`grid ${user?.role === 'GapDeskAdmin' ? 'grid-cols-2' : 'grid-cols-1'} gap-4`}>
               {user?.role === 'GapDeskAdmin' && (
                 <div>
                   <label htmlFor="customerId" className="block text-sm font-medium text-gray-700 mb-1">
@@ -441,24 +441,26 @@ const TicketForm: React.FC<ticketFormProps> = ({ editData, ticketId, mode = 'cre
                 </div>
               )}
 
-              <div>
-                <label htmlFor="issueTypeId" className="block text-sm font-medium text-gray-700 mb-1">
-                  Issue Type
-                </label>
-                <Select
-                  id="issueTypeId"
-                  options={issueTypeOptions}
-                  isLoading={isLoadingIssue}
-                  value={getSelectedOption(issueTypeOptions, formData.issueTypeId)}
-                  onChange={(selectedOption) => {
-                    handleInputChange("issueTypeId", selectedOption?.value || 0);
-                  }}
-                  className="react-select-container"
-                  classNamePrefix="react-select"
-                  placeholder="Select issue type"
-                  isClearable
-                />
-              </div>
+              {user?.role === 'GapDeskAdmin' && (
+                <div>
+                  <label htmlFor="issueTypeId" className="block text-sm font-medium text-gray-700 mb-1">
+                    Issue Type
+                  </label>
+                  <Select
+                    id="issueTypeId"
+                    options={issueTypeOptions}
+                    isLoading={isLoadingIssue}
+                    value={getSelectedOption(issueTypeOptions, formData.issueTypeId)}
+                    onChange={(selectedOption) => {
+                      handleInputChange("issueTypeId", selectedOption?.value || 0);
+                    }}
+                    className="react-select-container"
+                    classNamePrefix="react-select"
+                    placeholder="Select issue type"
+                    isClearable
+                  />
+                </div>
+              )}
             </div>
 
             <div>
@@ -514,7 +516,7 @@ const TicketForm: React.FC<ticketFormProps> = ({ editData, ticketId, mode = 'cre
                 formats={quillFormats}
                 theme="snow"
                 placeholder="Enter ticket description..."
-                className={`rounded-md overflow-hidden ${formErrors.description ? "border border-red-500" : ""
+                className={`rounded-md overflow-hidden h-80 ${formErrors.description ? "border border-red-500" : ""
                   }`}
               />
               {formErrors.description && (
