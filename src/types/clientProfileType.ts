@@ -1,4 +1,5 @@
 export interface ClientProfileType {
+    id?: string;
     companyName: string;
     companyAddress: string;
     companyLogo: null | File;

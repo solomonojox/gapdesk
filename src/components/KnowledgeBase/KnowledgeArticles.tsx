@@ -12,13 +12,14 @@ type Props = {
 };
 
 const KnowledgeArticles = ({ knowledgeArticles = [], onArticleClick }: Props) => {
+    console.log(knowledgeArticles);
     const navigate = useNavigate()
     // const [openTicket, setOpenTicket] = useState(true);
     // const [ticketId, setTicketId] = useState(null);
 
     const handleViewArticle = (article: any) => {
         console.log(article);
-        navigate(`/knowledge-base/${article.id}`);
+        navigate(`/knowledge-base/${article.knowledgeBaseId}`, { state: { article } });
     }
 
     return (
@@ -31,15 +32,15 @@ const KnowledgeArticles = ({ knowledgeArticles = [], onArticleClick }: Props) =>
                             <div className="flex items-center gap-2 mb-2">
                                 {article.isFavorite && <Star className="w-4 h-4 text-yellow-600" />}
                                 <div
-                                    className={`px-2 border flex items-center gap-1 rounded-lg text-xs py-0.5`}
+                                    className={`px-2 border flex items-center gap-1 rounded-lg text-xs py-0.5 bg-primary/60 text-white`}
                                 >
                                     {article.title}
                                 </div>
-                                <div
+                                {/* <div
                                     className={`text-[10px]`}
                                 >
                                     {article.readTime} read
-                                </div>
+                                </div> */}
                             </div>
 
                             <ArrowRight
@@ -50,22 +51,22 @@ const KnowledgeArticles = ({ knowledgeArticles = [], onArticleClick }: Props) =>
                         <div className='flex'>
                             <p className="font-medium cursor-pointer" onClick={() => handleViewArticle(article)}>{article.subject}</p>
                         </div>
-                        <p className="text-xs text-gray-400">{article.description}</p>
+                        <p className="text-xs text-gray-400 w-[80%]">{article.description}</p>
 
                         <div className="flex items-center justify-between border-b py-3">
-                            <div className="flex gap-2">
+                            {/* <div className="flex gap-2">
                                 {article?.tags.map((tag: string, idx: number) => (
                                     <p key={idx} className="px-3 rounded-full border text-xs text-gray-600">{tag}</p>
                                 ))}
-                            </div>
+                            </div> */}
                         </div>
 
                         <div className="mt-4 flex justify-between items-center">
                             <div className="flex gap-4">
-                                <p className="text-xs">By {article.writtenBy}</p>
+                                {/* <p className="text-xs">By {article.writtenBy}</p> */}
                                 <div className="flex items-center gap-1">
                                     <Clock className='w-3 h-3' />
-                                    <p className="text-xs">Updated {article.updated}</p>
+                                    <p className="text-xs">Updated {article?.createdDate?.split('T')[0]}</p>
                                 </div>
                             </div>
 
@@ -78,13 +79,13 @@ const KnowledgeArticles = ({ knowledgeArticles = [], onArticleClick }: Props) =>
                                     <ThumbsUp className='w-3 h-3' />
                                     <p>{article.views}</p>
                                 </div>
-                                <p className="text-green-600 text-xs">{article.percentHelp}% helpful</p>
+                                {/* <p className="text-green-600 text-xs">{article.percentHelp}% helpful</p> */}
                             </div>
                         </div>
                     </div>
 
                 </div>
-            ))) : <p className="text-sm text-gray-600">No tickets found</p>}
+            ))) : <p className="text-sm text-gray-600">No articles found</p>}
         </div>
     );
 };

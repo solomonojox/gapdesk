@@ -23,17 +23,19 @@ import ConfirmEmail from '../pages/Auth/ConfirmEmail';
 import ForgotPassword from '../pages/Auth/ForgotPassword';
 import ResetPassword from '../pages/Auth/ResetPassword';
 import AddNewUserPassword from '../pages/Auth/AddNewUserPassword';
+import SupportTeamComponent from '../pages/SupportTeamComponent';
 
 const ProtectedRoute = ({ children }: { children: React.ReactNode }) => {
   const token = localStorage.getItem('gapdesk_token');
-  return token ? children : children;
+  return token ? children : <Navigate to="/login" replace />;
 };
 
 const AllRoute = () => {
   return (
     <Routes>
       <Route path="*" element={<h1>404</h1>} />
-      <Route path="/" element={<ChooseAccount />} />
+      {/* <Route path="/" element={<ChooseAccount />} /> */}
+      <Route path="/" element={<Navigate to="/dashboard" />} />
       <Route path="/login" element={<Login />} />
       <Route path="/register" element={<Signup />} />
       <Route path="/verify-account" element={<ConfirmEmail />} />
@@ -50,7 +52,8 @@ const AllRoute = () => {
       <Route path="/knowledge-base/:id" element={<ProtectedRoute><ViewArticle /></ProtectedRoute>} />
       <Route path="/knowledge-base/create-article" element={<ProtectedRoute><CreateNewArticle /></ProtectedRoute>} />
 
-      <Route path="/support-team" element={<ProtectedRoute><SupportTeam /></ProtectedRoute>} />
+      <Route path="/support-team" element={<ProtectedRoute><SupportTeamComponent /></ProtectedRoute>} />
+      <Route path="/support-team/details" element={<ProtectedRoute><SupportTeam /></ProtectedRoute>} />
       <Route path="/support-team/team-members" element={<ProtectedRoute><ViewTeamMembers /></ProtectedRoute>} />
       <Route path="/support-team/team-members/add-team-member" element={<ProtectedRoute><AddTeamMembers /></ProtectedRoute>} />
       <Route path="/support-team/team-analytics" element={<ProtectedRoute><ViewTeamAnalytics /></ProtectedRoute>} />

@@ -1,13 +1,18 @@
 import { Book, BookA, BookOpen, Clock, Eye } from 'lucide-react'
 import React from 'react'
+import { KnowledgeBaseArticle } from '../../../types/knowledgeBaseType';
 
-const ArticleDetails = () => {
+interface ArticleDetailsProps {
+  article: KnowledgeBaseArticle;
+}
+
+const ArticleDetails: React.FC<ArticleDetailsProps> = ({ article }) => {
   return (
     <div className='rounded-lg border p-4'>
       <div className="border-b pb-4">
         <div className="flex gap-2 items-center text-xs">
           <BookOpen className="w-4 h-4 text-primary" />
-          <p className="flex items-center py-0.5 px-2 rounded-full border">Getting Started</p>
+          <p className="flex items-center py-0.5 px-2 rounded-full border">{article.title}</p>
           <p className="text-gray-400">5 min read</p>
           <p className="flex items-center py-0.5 px-2 rounded-full border bg-yellow-200">
             Featured
@@ -15,33 +20,33 @@ const ArticleDetails = () => {
         </div>
 
         <div className="space-y-4 mt-4">
-          <p className="text-xl">Getting Started with Your Account</p>
-          <p className="text-sm text-gray-500">
+          <p className="text-xl">{article.description}</p>
+          {/* <p className="text-sm text-gray-500">
             Learn how to set up your account and get started with our platform.
-          </p>
+          </p> */}
 
-          <div className="flex gap-3 text-[10px] text-gray-400">
+          {/* <div className="flex gap-3 text-[10px] text-gray-400">
             <p className="flex items-center py-0.5 px-2 rounded-full border">setup</p>
             <p className="flex items-center py-0.5 px-2 rounded-full border">account</p>
             <p className="flex items-center py-0.5 px-2 rounded-full border">beginner</p>
-          </div>
+          </div> */}
         </div>
       </div>
 
       <div className="space-y-6 mt-4">
         <div className="flex items-center justify-between">
-          <div className="flex items-center gap-2">
+          {/* <div className="flex items-center gap-2">
             <p className="h-12 w-12 bg-gray-200 rounded-full flex items-center justify-center">
               JD
             </p>
             <div>
               <p className="font-medium">John Doe</p>
+            </div>
+          </div> */}
               <div className="flex items-center text-xs gap-2 text-gray-500">
                 <Clock className="w-3 h-3" />
                 <p className="">Updated 2024-01-2015</p>
               </div>
-            </div>
-          </div>
 
           <div className="flex text-xs gap-2">
             <Eye className="w-3 h-3" />
@@ -51,8 +56,8 @@ const ArticleDetails = () => {
         </div>
 
         {/* Body */}
-        <div className="text-sm">
-          <h1 className="text-xl text-gray-800 mb-6">
+        <div className="text-sm" dangerouslySetInnerHTML={{__html: article.content}}>
+          {/* <h1 className="text-xl text-gray-800 mb-6">
             Getting Started with Your Account
           </h1>
           <p className="text-gray-600 mb-8">
@@ -132,7 +137,7 @@ const ArticleDetails = () => {
               <li>Contact our support team</li>
             </ul>
             <p className="mt-6 text-gray-600">We're here to help you succeed!</p>
-          </div>
+          </div> */}
         </div>
       </div>
     </div>

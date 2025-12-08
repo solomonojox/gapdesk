@@ -5,6 +5,7 @@ import { useNavigate } from 'react-router-dom';
 import { useDispatch, useSelector } from 'react-redux';
 import { fetchTicketFailure, fetchTicketStart, fetchTicketSuccess } from '../Store/Ticket/TicketSlice';
 import { TicketService } from '../services/Ticket/TicketService';
+import { AppDispatch, RootState } from '../Store/store';
 
 const Tickets = () => {
     const navigate = useNavigate();
@@ -12,6 +13,7 @@ const Tickets = () => {
     const [searchTerm, setSearchTerm] = useState('');
     const [statusFilter, setStatusFilter] = useState('all');
     const [priorityFilter, setPriorityFilter] = useState('all');
+    const [hasFetched, setHasFetched] = useState(false);
 
     const tabs = ['All', 'Open', 'Completed', 'Resolved'];
 
@@ -20,19 +22,23 @@ const Tickets = () => {
         sessionStorage.setItem("ticketTabs", tab);
     };
 
-    const dispatch = useDispatch();
+    const dispatch = useDispatch<AppDispatch>();
     // Redux state
     const {
         recordData: tickets = [],
         loading,
         error,
-    } = useSelector((state: any) => state.getTicket);
+    } = useSelector((state: RootState) => state.getTicket);
 
     // console.log(ticket)
 
     useEffect(() => {
-        fetchTickets();
-    }, [dispatch]);
+        const noTickets = tickets.length === 0;
+        if (noTickets && !hasFetched) {
+            fetchTickets();
+            setHasFetched(true);
+        }
+    }, [tickets.length, hasFetched]);
 
     const fetchTickets = async () => {
         // setLoading(true);

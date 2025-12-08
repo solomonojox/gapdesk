@@ -10,36 +10,40 @@ import { toast } from 'react-toastify';
 import RoleForm from './roles/RoleForm';
 import RoleLists from './roles/RoleLists';
 import { RoleAndPermissionsService } from '../../services/RoleAndPermissions/permissionService';
+import { fetchRoleFailure, fetchRoleStart, fetchRoleSuccess } from '../../Store/Administration/RoleSlice';
+import PermissionModal from '../modals/PermissionModal';
+import Spinner from '../../ui/Spinner';
 
 const RolesAndPermissions = () => {
     const dispatch = useDispatch();
     // Redux state
     const {
-        recordData: priorityMatrixs = [],
+        recordData: roles = [],
         loading: isLoading,
         error: fetchError,
-    } = useSelector((state: any) => state.getPriorityMatrix);
+    } = useSelector((state: any) => state.getRoles);
     const [loading, setLoading] = useState(true);
 
     useEffect(() => {
-        fetchPriorityMatrix();
+        fetchRoles();
     }, [dispatch]);
 
-    const fetchPriorityMatrix = async () => {
+    const fetchRoles = async () => {
         setLoading(true);
-        dispatch(fetchPriorityMatrixStart());
+        dispatch(fetchRoleStart());
         try {
-            const priorityMatrixs = await PriorityMatrixService.getAll();
-            dispatch(fetchPriorityMatrixSuccess(priorityMatrixs));
+            const allRoles = await RoleAndPermissionsService.getAllRoles();
+            dispatch(fetchRoleSuccess(allRoles));
         } catch (error: any) {
             console.log('Error fetching content:', error);
-            dispatch(fetchPriorityMatrixFailure(error.message));
+            dispatch(fetchRoleFailure(error.message));
         } finally {
             setLoading(false);
         }
     }
 
     const [groupedPermissions, setGroupedPermissions] = useState<Record<string, any[]>>({});
+    // console.log(groupedPermissions)
 
     useEffect(() => {
         const fetchUnassignedPermissions = async () => {
@@ -65,57 +69,95 @@ const RolesAndPermissions = () => {
         fetchUnassignedPermissions();
     }, []);
 
-    const [isDeleteModalOpen, setIsDeleteModalOpen] = useState(false);
-    const [deleteId, setDeleteId] = useState(0);
+    const [openPermissionModal, setOpenPermissionModal] = useState(false);
+    const [deleteId, setDeleteId] = useState('');
     const [deleteLoading, setDeleteLoading] = useState(false);
-    const handleDeleteModal = (id: number) => {
-        setIsDeleteModalOpen(true);
-        setDeleteId(id);
-    }
 
-    const handleDelete = async (id: number) => {
-        setDeleteLoading(true);
+    const [permissionsData, setPermissionsData] = useState<any[]>([]);
+    const [isPermissionLoading, setIsPermissionLoading] = useState(false);
+
+    const handleCloseModal = () => {
+        setOpenPermissionModal(false);
+        setPermissionsData([]);
+    };
+
+    const fetchUnassignedPermissions = async (roleId: string) => {
+        setIsPermissionLoading(true);
         try {
-            await PriorityMatrixService.delete(id);
-            setIsDeleteModalOpen(false);
-            fetchPriorityMatrix();
-            toast.success("Role deleted successfully");
+            const res = await RoleAndPermissionsService.getRoleClaimsById(roleId);
+
+            // Group permissions by their group
+            // const grouped = res.reduce((acc: Record<string, any[]>, permission: any) => {
+            //     const group = permission.group || 'Other';
+            //     if (!acc[group]) {
+            //         acc[group] = [];
+            //     }
+            //     acc[group].push(permission);
+            //     return acc;
+            // }, {});
+
+            setPermissionsData(res);
         } catch (error) {
             console.log(error);
-            toast.error('Something went wrong');
         } finally {
-            setDeleteLoading(false);
+            setIsPermissionLoading(false);
         }
-    }
+    };
+
+    // const handleDeleteModal = (id: string) => {
+    //     setIsDeleteModalOpen(true);
+    //     setDeleteId(id);
+    // }
+
+    // const handleDelete = async (id: string) => {
+    //     setDeleteLoading(true);
+    //     try {
+    //         await PriorityMatrixService.delete(id);
+    //         setIsDeleteModalOpen(false);
+    //         fetchRoles();
+    //         toast.success("Role deleted successfully");
+    //     } catch (error) {
+    //         console.log(error);
+    //         toast.error('Something went wrong');
+    //     } finally {
+    //         setDeleteLoading(false);
+    //     }
+    // }
 
 
-    const [openUploadModal, setOpenUploadModal] = useState(false);
-    const [editData, setEditData] = useState<PriorityMatrixType | any>(null);
+    const [createMode, setCreateMode] = useState(false);
+    const [editData, setEditData] = useState<any>(null);
 
     return (
         <div className="p-4 bg-white rounded-lg border space-y-6">
-
-
-            {openUploadModal ? (
+            {createMode ? (
                 <RoleForm
-                    isOpen={openUploadModal}
-                    onClose={() => setOpenUploadModal(false)}
                     editData={editData}
-                    setEditData={setEditData}
-                    refetch={fetchPriorityMatrix}
                     groupedPermissions={groupedPermissions}
+                    isOpen={!!editData}
+                    onClose={() => {setEditData(null); setCreateMode(false);}}
+                    refetch={fetchRoles}
                 />
             ) : (
                 <RoleLists
-                    onOpenUploadModal={() => setOpenUploadModal(true)}
+                    onOpenPermissionsModal={() => setOpenPermissionModal(true)}
                     setEditData={setEditData}
-                    data={priorityMatrixs}
+                    data={roles}
                     onEdit={setEditData}
-                    onDelete={handleDeleteModal}
+                    fetchePermissions={fetchUnassignedPermissions}
+                    setCreateMode={() => setCreateMode(true)}
+                // onDelete={handleDeleteModal}
                 />
             )}
 
-            {isDeleteModalOpen && (
+            <PermissionModal
+                open={openPermissionModal}
+                onClose={handleCloseModal}
+                permissions={permissionsData}
+                isLoading={isPermissionLoading}
+            />
+
+            {/* {isDeleteModalOpen && (
                 <div className="fixed inset-0 bg-black bg-opacity-50 flex items-center justify-center z-50">
                     <div className="bg-white rounded-lg p-6 w-96">
                         <h2 className="text-lg font-semibold mb-4">Delete Role</h2>
@@ -130,7 +172,7 @@ const RolesAndPermissions = () => {
                                 Cancel
                             </button>
                             <button
-                                onClick={() => handleDelete(deleteId)}
+                                // onClick={() => handleDelete(deleteId)}
                                 className="px-4 py-2 bg-red-500 hover:bg-red-700 text-white rounded-md"
                             >
                                 {deleteLoading ? (
@@ -150,7 +192,9 @@ const RolesAndPermissions = () => {
                         </div>
                     </div>
                 </div>
-            )}
+            )} */}
+
+            {/* {isPermissionLoading && <Spinner />} */}
         </div>
     )
 }

@@ -112,13 +112,13 @@ const IssueTypeList: React.FC<ServiceRequestsProps> = ({ data = [], onOpenUpload
             <div className="mb-6 w-full flex flex-col md:flex-row gap-4 md:items-center justify-between">
                 {/* Action Buttons */}
                 <div className="flex flex-wrap gap-2">
-                    <button
+                    {/* <button
                         onClick={() => setOpenUploadModal(true)}
                         className="flex items-center gap-1 px-3 py-2 text-xs border border-gray-300 rounded-md hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2"
                     >
                         <Upload className="h-3 w-3" />
                         Upload
-                    </button>
+                    </button> */}
 
                     <button
                         onClick={handleExportExcel}

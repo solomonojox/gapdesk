@@ -5,6 +5,17 @@ export const RoleAndPermissionsService = {
     getAllUnAssignedClaims: async (): Promise<any[]> => {
         try {
             const response = await api.get("/admin/api/Role/GetAllUnAssignedClaims");
+            // console.log(response.data)
+            return response.data;
+        } catch (error: any) {
+            console.log(error);
+            throw error
+        }
+    },
+
+    getAllRoles: async (): Promise<any[]> => {
+        try {
+            const response = await api.get("/admin/api/Role");
             console.log(response.data)
             return response.data;
         } catch (error: any) {
@@ -13,9 +24,20 @@ export const RoleAndPermissionsService = {
         }
     },
 
+    getRoleClaimsById: async (roleId: string): Promise<any[]> => {
+        try {
+            const response = await api.get(`/admin/api/Role/GetRoleClaims/${roleId}`);
+            // console.log(response.data)
+            return response.data.roleClaims;
+        } catch (error: any) {
+            console.log(error);
+            throw error
+        }
+    },
+
     create: async (data: Omit<any, "id">): Promise<any> => {
         try {
-            const response = await api.post("/admin/api/Ticket", data);
+            const response = await api.post("/admin/api/Role", data);
             // console.log(response.data);
             return response.data;
         } catch (error: any) {
@@ -26,7 +48,7 @@ export const RoleAndPermissionsService = {
     update: async (id: number, data: any): Promise<any> => {
         try {
             // data.id = id;
-            const response = await api.put(`/admin/api/Ticket/${id}`, data);
+            const response = await api.put(`/admin/api/Role/${id}`, data);
 
             return response.data;
         } catch (error) {

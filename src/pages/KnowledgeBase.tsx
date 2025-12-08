@@ -1,14 +1,23 @@
 import { Plus, Search } from 'lucide-react'
-import React, { useMemo, useState } from 'react'
+import React, { useCallback, useEffect, useMemo, useState } from 'react'
 import Categories from '../components/KnowledgeBase/Categories';
 import PopularArticles from '../components/KnowledgeBase/PopularArticles';
 import KnowledgeArticles from '../components/KnowledgeBase/KnowledgeArticles';
 import { useNavigate } from 'react-router-dom';
+import { useDispatch, useSelector } from 'react-redux';
+import { AppDispatch, RootState } from '../Store/store';
+import { TicketService } from '../services/Ticket/TicketService';
+import { fetchKnowledgeBaseFailure, fetchKnowledgeBaseStart, fetchKnowledgeBaseSuccess } from '../Store/Ticket/KnowledgeBaseSlice';
+import Spinner from '../ui/Spinner';
 
 const KnowledgeBase = () => {
     const navigate = useNavigate();
+    const dispatch = useDispatch<AppDispatch>();
+    const [loading, setLoading] = useState(false);
     const [activeTab, setActiveTab] = useState(sessionStorage.getItem('knowledgeBaseTabs') || 'All Articles');
     const [searchTerm, setSearchTerm] = useState('');
+    const [hasFetched, setHasFetched] = useState(false);
+    const knowledgeBaseArticles = useSelector((state: RootState) => state.getKnowledgeBase).recordData;
 
     const tabs = ['All Articles', 'Featured', 'Recently Updated'];
 
@@ -104,33 +113,56 @@ const KnowledgeBase = () => {
         }
     ];
 
+    useEffect(() => {
+        const noArticle = knowledgeBaseArticles.length === 0;
+        if (noArticle && !hasFetched) {
+            fetchArticles();
+            setHasFetched(true);
+        }
+    }, [knowledgeBaseArticles.length, hasFetched]);
+
+    const fetchArticles = async () => {
+        setLoading(true);
+        dispatch(fetchKnowledgeBaseStart());
+        try {
+            const res = await TicketService.getAllKnowledgeBaseArticles();
+            console.log(res);
+            dispatch(fetchKnowledgeBaseSuccess(res));
+        } catch (err: any) {
+            console.log(err);
+            dispatch(fetchKnowledgeBaseFailure(err.message));
+        } finally {
+            setLoading(false);
+        }
+    };
+
     const filteredArticles = useMemo(() => {
-        return knowledgeArticles.filter(ticket => {
+        return knowledgeBaseArticles.filter(ticket => {
             // Search filter
             const matchesSearch =
-                ticket.title.toString().includes(searchTerm.toLowerCase()) ||
-                ticket.subject.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                ticket.writtenBy.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                ticket.tags.some(tag => tag.toLowerCase().includes(searchTerm.toLowerCase())) ||
-                ticket.description.toLowerCase().includes(searchTerm.toLowerCase()) ||
-                ticket.updated.toLowerCase().includes(searchTerm.toLowerCase());
+                ticket.title.includes(searchTerm.toLowerCase())
+            // ticket.description.toLowerCase().includes(searchTerm.toLowerCase()) ||
+            // ticket.writtenBy.toLowerCase().includes(searchTerm.toLowerCase()) ||
+            // ticket.tags.some(tag => tag.toLowerCase().includes(searchTerm.toLowerCase())) ||
+            // ticket.description.toLowerCase().includes(searchTerm.toLowerCase()) ||
+            // ticket.updated.toLowerCase().includes(searchTerm.toLowerCase());
 
             return matchesSearch;
         });
-    }, [searchTerm]);
+    }, [searchTerm, knowledgeBaseArticles.length]);
 
-    const getFilteredTicketsByTab = () => {
+    const getFilteredTicketsByTab = useCallback(() => {
         if (activeTab === 'All Articles') return filteredArticles;
         if (activeTab === 'Featured') return filteredArticles.filter(article => article.isFavorite === true);
         if (activeTab === 'Recently Updated') {
             const oneWeekAgo = new Date(Date.now() - 1000 * 60 * 60 * 24 * 7);
             return filteredArticles.filter(article => {
-                const updatedDate = new Date(article.updated);
+                const updatedDate = new Date(article.createdDate);
                 return updatedDate >= oneWeekAgo;
             });
         }
         return filteredArticles;
-    };
+    }, [activeTab, filteredArticles]);
 
     const finalArticles = getFilteredTicketsByTab();
 
@@ -164,7 +196,7 @@ const KnowledgeBase = () => {
                         placeholder="Search articles, guides, and FAQs..."
                         className="outline-none w-full text-xs"
                         value={searchTerm}
-                        onChange={(e) => setSearchTerm(e.target.value.toLowerCase())}
+                        onChange={(e) => setSearchTerm(e.target.value)}
                     />
                 </div>
             </div>
@@ -196,6 +228,8 @@ const KnowledgeBase = () => {
                     />
                 </div>
             </div>
+
+            {loading && <Spinner />}
         </div>
     )
 }

@@ -5,16 +5,19 @@ import html2canvas from "html2canvas";
 import { useRef } from "react";
 import * as XLSX from 'xlsx';
 import { IssueType } from '../../../types/issueType';
+import { RoleType } from '../../../types/roleType';
 
 interface ServiceRequestsProps {
-    data?: IssueType[];
-    onOpenUploadModal?: () => void;
-    onDelete?: (id: number) => void;
-    onEdit?: (data: IssueType) => void;
-    setEditData?: (data: IssueType | null) => void;
+    data?: RoleType[];
+    onOpenPermissionsModal?: () => void;
+    onDelete?: (id: string) => void;
+    onEdit?: (data: RoleType) => void;
+    setEditData?: (data: RoleType | null) => void;
+    fetchePermissions?: (roleId: string) => void;
+    setCreateMode?: () => void;
 }
 
-const RoleLists: React.FC<ServiceRequestsProps> = ({ data = [], onOpenUploadModal, onDelete, onEdit, setEditData }) => {
+const RoleLists: React.FC<ServiceRequestsProps> = ({ data = [], onOpenPermissionsModal, onDelete, onEdit, setEditData, fetchePermissions, setCreateMode }) => {
     const [openUploadModal, setOpenUploadModal] = useState(false);
     const [searchQuery, setSearchQuery] = useState("");
     const [currentPage, setCurrentPage] = useState(1);
@@ -44,12 +47,12 @@ const RoleLists: React.FC<ServiceRequestsProps> = ({ data = [], onOpenUploadModa
     // Export to Excel (proper XLSX format)
     const handleExportExcel = () => {
         const headers = ["S/N", "Name", "PFN", "Email"];
-        const rows = filteredData.map((issue, index) => [
+        const rows = filteredData.map((role, index) => [
             index + 1,
-            issue.title,
-            issue.routeTo,
+            role.normalizedName,
+            role.description,
             // issue.severityType,
-            issue.priorityCode,
+            role.name,
         ]);
 
         const worksheet = XLSX.utils.aoa_to_sheet([headers, ...rows]);
@@ -112,13 +115,13 @@ const RoleLists: React.FC<ServiceRequestsProps> = ({ data = [], onOpenUploadModa
             <div className="mb-6 w-full flex flex-col md:flex-row gap-4 md:items-center justify-between">
                 {/* Action Buttons */}
                 <div className="flex flex-wrap gap-2">
-                    <button
+                    {/* <button
                         onClick={() => setOpenUploadModal(true)}
                         className="flex items-center gap-1 px-3 py-2 text-xs border border-gray-300 rounded-md hover:bg-gray-50 focus:outline-none focus:ring-2 focus:ring-primary focus:ring-offset-2"
                     >
                         <Upload className="h-3 w-3" />
                         Upload
-                    </button>
+                    </button> */}
 
                     <button
                         onClick={handleExportExcel}
@@ -139,7 +142,7 @@ const RoleLists: React.FC<ServiceRequestsProps> = ({ data = [], onOpenUploadModa
 
                 <button
                     className="flex gap-2 items-center justify-center text-xs bg-primary text-white hover:bg-primaryHover py-2 px-4 rounded-lg w-40"
-                    onClick={() => { onOpenUploadModal?.(); setEditData?.(null); }}
+                    onClick={() => { setCreateMode?.(); setEditData?.(null); }}
                 >
                     <Plus className="w-3 h-3" />
                     Add Roles
@@ -155,13 +158,7 @@ const RoleLists: React.FC<ServiceRequestsProps> = ({ data = [], onOpenUploadModa
                                 Roles
                             </th>
                             <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider border-b border-gray-200">
-                                Permissions
-                            </th>
-                            {/* <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider border-b border-gray-200">
-                                Category
-                            </th> */}
-                            <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider border-b border-gray-200">
-                                Priority
+                                Description
                             </th>
                             <th className="px-4 py-3 text-left text-xs font-medium text-gray-500 uppercase tracking-wider border-b border-gray-200">
                                 Actions
@@ -169,41 +166,25 @@ const RoleLists: React.FC<ServiceRequestsProps> = ({ data = [], onOpenUploadModa
                         </tr>
                     </thead>
                     <tbody className="bg-white divide-y divide-gray-200">
-                        {currentItems.map((issue, index) => (
+                        {currentItems.map((role, index) => (
                             <tr key={index} className="hover:bg-gray-50">
                                 <td className="px-4 py-4 whitespace-nowrap text-xs text-gray-900">
-                                    {issue.title}
+                                    {role.normalizedName}
                                 </td>
-                                <td className="px-4 py-4 text-sm text-gray-900">{issue.routeTo}</td>
-                                {/* <td className="px-4 py-4 text-sm text-gray-900 ">
-                                    <div
-                                        className={`px-4 py-1 rounded-full flex justify-center items-center text-xs w-20 ${getPriorityColor(
-                                            issue.severityType
-                                        )}`}
-                                    >
-                                        {issue.severityType}
-                                    </div>
-                                </td> */}
-                                <td className="px-4 py-4 text-sm ">
-                                    <div
-                                        className={`px-4 py-1 rounded-full flex justify-center text-center text-xs w-20 ${getPriorityColor(
-                                            issue.priorityCode
-                                        )}`}
-                                    >
-                                        {issue.priorityCode}
-                                    </div>
-                                </td>
+                                <td className="px-4 py-4 text-sm text-gray-900">{role.description}</td>
                                 <td className="px-4 py-4 whitespace-nowrap text-xs text-gray-900">
                                     <div className="flex items-center gap-2">
                                         <button
                                             className="text-blue-600 hover:text-blue-800 flex items-center gap-1"
-                                            onClick={() => { onEdit?.(issue); onOpenUploadModal?.() }}
+                                            onClick={() => { onEdit?.(role); setCreateMode?.(), setEditData?.(role); }}
                                         >
                                             <Edit className="w-4 h-4" />
                                         </button>
-                                        <button className="text-red-600 hover:text-red-800 flex items-center gap-1" onClick={() => onDelete?.(issue.issueTypeId)}>
+                                        <button className="text-red-600 hover:text-red-800 flex items-center gap-1" onClick={() => onDelete?.(role.id)}>
                                             <Trash2 className="w-4 h-4" />
                                         </button>
+
+                                        <button className="text-blue-600 hover:underline flex items-center gap-1" onClick={() => { onOpenPermissionsModal?.(); fetchePermissions?.(role.id); }}>View Permissions</button>
                                     </div>
                                 </td>
                             </tr>

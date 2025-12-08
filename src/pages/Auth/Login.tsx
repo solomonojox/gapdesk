@@ -32,6 +32,11 @@ const Login = () => {
       if (res.success === false) {
         toast.error(res.message)
       } else {
+        // if (res.data.isChangePasswordEnforced === true) {
+        //   toast.error('Please change your password.')
+        //   navigate(`/reset-password?token=${res.data.token}`)
+        //   return
+        // }
         toast.success(res.message)
         login(res.data.token);
         navigate('/dashboard')
