@@ -7,6 +7,7 @@ import AdminUser from "./Administration/AdminUserSlice";
 import Ticket from "./Ticket/TicketSlice";
 import UnassignedPermissions from "./Administration/UnassignedPermissionsSlice";
 import RoleSlice from "./Administration/RoleSlice";
+import KnowledgeBaseSlice from "./Ticket/KnowledgeBaseSlice";
 
 export const rootReducer = combineReducers({
     getIssueCategory: IssueCategorySlice,
@@ -16,4 +17,5 @@ export const rootReducer = combineReducers({
     getTicket: Ticket,
     getUnassignedPermissions: UnassignedPermissions,
     getRoles: RoleSlice,
+    getKnowledgeBase: KnowledgeBaseSlice,
 });

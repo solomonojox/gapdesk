@@ -152,7 +152,7 @@ const ArticleForm: React.FC<ArticleFormProps> = ({ onSubmit, mode = 'create', is
         <div className="mx-auto p-4">
             <form onSubmit={handleSubmit} className="flex flex-col md:flex-row gap-6">
                 {/* Left Column - Main Content */}
-                <div className="w-full md:w-[70%] space-y-6">
+                <div className="w-full md:w-[100%] space-y-6">
                     <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
                         <h2 className="text-xl font-semibold text-gray-800 mb-6">Article Content</h2>
 
@@ -225,10 +225,17 @@ const ArticleForm: React.FC<ArticleFormProps> = ({ onSubmit, mode = 'create', is
                             </div>
                         </div>
                     </div>
+
+                    <button
+                        type="submit"
+                        className="w-full bg-blue-600 hover:bg-blue-700 text-white font-medium py-2.5 px-4 rounded-lg transition-colors shadow-sm"
+                    >
+                        Complete Task
+                    </button>
                 </div>
 
                 {/* Right Column - Settings (Not used in payload but kept for UI) */}
-                <div className="w-full md:w-[30%] space-y-6">
+                {/* <div className="w-full md:w-[30%] space-y-6">
                     <div className="bg-white rounded-xl shadow-sm border border-gray-200 p-6">
                         <h2 className="text-xl font-semibold text-gray-800 mb-6">Article Settings</h2>
 
@@ -300,13 +307,8 @@ const ArticleForm: React.FC<ArticleFormProps> = ({ onSubmit, mode = 'create', is
                         <p className="mt-1 text-xs text-gray-500">Press enter, tab, comma or space to add tags</p>
                     </div>
 
-                    <button
-                        type="submit"
-                        className="w-full bg-blue-600 hover:bg-blue-700 text-white font-medium py-2.5 px-4 rounded-lg transition-colors shadow-sm"
-                    >
-                        Publish Article
-                    </button>
-                </div>
+
+                </div> */}
             </form>
 
             {isSuccess && (
@@ -361,7 +363,7 @@ const ArticleForm: React.FC<ArticleFormProps> = ({ onSubmit, mode = 'create', is
 
                         <div className="text-center">
                             <h2 className="text-2xl font-semibold text-gray-900 mb-3">
-                                {mode === 'edit' ? 'Success!' : 'Congratulations'}
+                                {mode === 'edit' ? 'Success!' : 'Task Completed!'}
                             </h2>
                             <p className="text-gray-600 text-base mb-8">
                                 {mode === 'create' ? 'Knowledge Base updated successfully' : 'Knowledge Base created successfully'}

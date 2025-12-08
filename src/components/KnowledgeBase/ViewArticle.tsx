@@ -4,8 +4,11 @@ import ArticleStat from './Details/ArticleStat'
 import RelatedArticles from './Details/RelatedArticles'
 import ArticleDetails from './Details/ArticleDetails'
 import ArticleHelpful from './ArticleHelpful'
+import { useLocation } from 'react-router-dom'
 
 const ViewArticle = () => {
+    const location = useLocation();
+    const { article } = location.state;
     return (
         <div >
             <div className="flex items-center justify-between mb-4 p-2 gap-10">
@@ -28,7 +31,7 @@ const ViewArticle = () => {
 
             <div className='flex gap-4'>
                 <div className="w-[70%] space-y-4 ">
-                    <ArticleDetails />
+                    <ArticleDetails article={article} />
 
                     <ArticleHelpful />
                 </div>

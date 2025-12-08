@@ -776,7 +776,7 @@ const TicketForm: React.FC<ticketFormProps> = ({ editData, ticketId, mode = 'cre
 
             <div className="text-center">
               <h2 className="text-2xl font-semibold text-gray-900 mb-3">
-                {mode === 'edit' ? 'Success!' : 'Congratulations'}
+                {mode === 'edit' ? 'Success!' : 'Ticket Submitted!'}
               </h2>
               <p className="text-gray-600 text-base mb-8">
                 {mode === 'edit' ? 'Ticket updated successfully' : 'Ticket created successfully'}

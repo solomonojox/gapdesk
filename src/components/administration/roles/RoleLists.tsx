@@ -14,9 +14,10 @@ interface ServiceRequestsProps {
     onEdit?: (data: RoleType) => void;
     setEditData?: (data: RoleType | null) => void;
     fetchePermissions?: (roleId: string) => void;
+    setCreateMode?: () => void;
 }
 
-const RoleLists: React.FC<ServiceRequestsProps> = ({ data = [], onOpenPermissionsModal, onDelete, onEdit, setEditData, fetchePermissions }) => {
+const RoleLists: React.FC<ServiceRequestsProps> = ({ data = [], onOpenPermissionsModal, onDelete, onEdit, setEditData, fetchePermissions, setCreateMode }) => {
     const [openUploadModal, setOpenUploadModal] = useState(false);
     const [searchQuery, setSearchQuery] = useState("");
     const [currentPage, setCurrentPage] = useState(1);
@@ -139,13 +140,13 @@ const RoleLists: React.FC<ServiceRequestsProps> = ({ data = [], onOpenPermission
                     </button>
                 </div>
 
-                {/* <button
+                <button
                     className="flex gap-2 items-center justify-center text-xs bg-primary text-white hover:bg-primaryHover py-2 px-4 rounded-lg w-40"
-                    onClick={() => { onOpenPermissionsModal?.(); setEditData?.(null); }}
+                    onClick={() => { setCreateMode?.(); setEditData?.(null); }}
                 >
                     <Plus className="w-3 h-3" />
                     Add Roles
-                </button> */}
+                </button>
             </div>
 
             {/* Table */}
@@ -173,15 +174,15 @@ const RoleLists: React.FC<ServiceRequestsProps> = ({ data = [], onOpenPermission
                                 <td className="px-4 py-4 text-sm text-gray-900">{role.description}</td>
                                 <td className="px-4 py-4 whitespace-nowrap text-xs text-gray-900">
                                     <div className="flex items-center gap-2">
-                                        {/* <button
+                                        <button
                                             className="text-blue-600 hover:text-blue-800 flex items-center gap-1"
-                                            onClick={() => { onEdit?.(role); onOpenUploadModal?.() }}
+                                            onClick={() => { onEdit?.(role); setCreateMode?.(), setEditData?.(role); }}
                                         >
                                             <Edit className="w-4 h-4" />
                                         </button>
                                         <button className="text-red-600 hover:text-red-800 flex items-center gap-1" onClick={() => onDelete?.(role.id)}>
                                             <Trash2 className="w-4 h-4" />
-                                        </button> */}
+                                        </button>
 
                                         <button className="text-blue-600 hover:underline flex items-center gap-1" onClick={() => { onOpenPermissionsModal?.(); fetchePermissions?.(role.id); }}>View Permissions</button>
                                     </div>

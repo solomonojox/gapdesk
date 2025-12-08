@@ -10,6 +10,8 @@ import { fetchAdminUserFailure, fetchAdminUserStart, fetchAdminUserSuccess } fro
 import { AdminUserService } from '../../services/Administration/AdminUserService';
 import KnowledgebasedModal from '../modals/KnowledgebasedModal';
 import { useAuth } from '../../context/useAuth';
+import { fetchTicketStart } from '../../Store/Ticket/TicketSlice';
+import { AppDispatch, RootState } from '../../Store/store';
 
 type Props = {
     tickets: any[];
@@ -34,7 +36,7 @@ const SupportTickets = ({
 }: Props) => {
     const { user } = useAuth()
     const navigate = useNavigate();
-    const dispatch = useDispatch();
+    const dispatch = useDispatch<AppDispatch>();
     const [openMenuId, setOpenMenuId] = useState<number | null>(null);
     const [loading, setLoading] = useState(false);
     const [modalOpen, setModalOpen] = useState(false);
@@ -49,19 +51,25 @@ const SupportTickets = ({
         recordData: adminUsers = [],
         loading: isLoadingAssignee,
         error: assigneeError,
-    } = useSelector((state: any) => state.getAdminUser);
+    } = useSelector((state: RootState) => state.getAdminUser);
+    const [hasFetched, setHasFetched] = useState(false);
 
     const [formData, setFormData] = useState({
         assigneeUserId: ''
     });
 
     useEffect(() => {
-        fetchAllData();
-    }, [dispatch]);
+        const noAdminUsers = adminUsers.length === 0;
+        if (noAdminUsers && !hasFetched) {
+            fetchAllData();
+            setHasFetched(true);
+        }
+    }, [adminUsers.length, hasFetched]);
 
     const fetchAllData = async () => {
         setLoading(true);
         dispatch(fetchAdminUserStart());
+        
         try {
             const adminUsers = await AdminUserService.getAll();
             dispatch(fetchAdminUserSuccess(adminUsers));
@@ -345,7 +353,7 @@ const SupportTickets = ({
                                     <div
                                         className={`px-2 py-0.5 rounded-full text-xs font-medium flex items-center gap-1 ${ticket.Status === "Open"
                                             ? "bg-red-100 text-red-700 border border-red-200"
-                                            : ticket.Status === "Pending"
+                                            : ticket.Status === "Completed"
                                                 ? "bg-yellow-100 text-yellow-700 border border-yellow-200"
                                                 : ticket.Status === "Resolved"
                                                     ? "bg-green-100 text-green-700 border border-green-200"
@@ -510,6 +518,7 @@ const SupportTickets = ({
                                         Re-Assign
                                     </button>
                                 )}
+
                                 {(ticket?.IsEscalated === false && ticket?.AssigneeUserId) && (
                                     <button className="flex items-center gap-2 px-4 py-2 text-xs font-medium text-gray-700 border rounded-lg hover:bg-gray-50 transition"
                                         onClick={() => handleEscalateTicket(ticket)}
@@ -533,12 +542,12 @@ const SupportTickets = ({
                                     </button>
                                 )}
 
-                                {ticket?.Status === "Resolved" && (
+                                {/* {ticket?.Status === "Resolved" && (
                                     <button className="flex items-center gap-2 px-4 py-2 text-xs font-medium text-red-700 border border-red-600 bg-red-50 rounded-lg hover:bg-red-100 transition">
                                         <X className="w-4 h-4" />
                                         Close
                                     </button>
-                                )}
+                                )} */}
                             </div>
                         </div>
                     ))
@@ -564,7 +573,7 @@ const SupportTickets = ({
                 </div>
             )}
 
-            {loading && <Spinner />}
+            {/* {loading && <Spinner />} */}
         </div>
     );
 };

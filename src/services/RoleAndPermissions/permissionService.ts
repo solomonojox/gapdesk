@@ -37,7 +37,7 @@ export const RoleAndPermissionsService = {
 
     create: async (data: Omit<any, "id">): Promise<any> => {
         try {
-            const response = await api.post("/admin/api/Ticket", data);
+            const response = await api.post("/admin/api/Role", data);
             // console.log(response.data);
             return response.data;
         } catch (error: any) {
@@ -48,7 +48,7 @@ export const RoleAndPermissionsService = {
     update: async (id: number, data: any): Promise<any> => {
         try {
             // data.id = id;
-            const response = await api.put(`/admin/api/Ticket/${id}`, data);
+            const response = await api.put(`/admin/api/Role/${id}`, data);
 
             return response.data;
         } catch (error) {

@@ -72,10 +72,10 @@ const RolesAndPermissions = () => {
     const [openPermissionModal, setOpenPermissionModal] = useState(false);
     const [deleteId, setDeleteId] = useState('');
     const [deleteLoading, setDeleteLoading] = useState(false);
-    
+
     const [permissionsData, setPermissionsData] = useState<any[]>([]);
     const [isPermissionLoading, setIsPermissionLoading] = useState(false);
-    
+
     const handleCloseModal = () => {
         setOpenPermissionModal(false);
         setPermissionsData([]);
@@ -125,19 +125,30 @@ const RolesAndPermissions = () => {
     // }
 
 
-    const [openUploadModal, setOpenUploadModal] = useState(false);
-    const [editData, setEditData] = useState<PriorityMatrixType | any>(null);
+    const [createMode, setCreateMode] = useState(false);
+    const [editData, setEditData] = useState<any>(null);
 
     return (
         <div className="p-4 bg-white rounded-lg border space-y-6">
-            <RoleLists
-                onOpenPermissionsModal={() => setOpenPermissionModal(true)}
-                setEditData={setEditData}
-                data={roles}
-                onEdit={setEditData}
-                fetchePermissions={fetchUnassignedPermissions}
-            // onDelete={handleDeleteModal}
-            />
+            {createMode ? (
+                <RoleForm
+                    editData={editData}
+                    groupedPermissions={groupedPermissions}
+                    isOpen={!!editData}
+                    onClose={() => {setEditData(null); setCreateMode(false);}}
+                    refetch={fetchRoles}
+                />
+            ) : (
+                <RoleLists
+                    onOpenPermissionsModal={() => setOpenPermissionModal(true)}
+                    setEditData={setEditData}
+                    data={roles}
+                    onEdit={setEditData}
+                    fetchePermissions={fetchUnassignedPermissions}
+                    setCreateMode={() => setCreateMode(true)}
+                // onDelete={handleDeleteModal}
+                />
+            )}
 
             <PermissionModal
                 open={openPermissionModal}

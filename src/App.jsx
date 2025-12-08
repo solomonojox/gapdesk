@@ -25,6 +25,7 @@ const validRoutes = [
   "/call-center/schedule-callback",
   "/call-center/call",
   "/administration",
+  "/support-team/details"
 ];
 
 const App = () => {

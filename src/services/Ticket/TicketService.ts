@@ -1,4 +1,5 @@
 // /* eslint-disable @typescript-eslint/no-explicit-any */
+import { KnowledgeBaseArticle } from "../../types/knowledgeBaseType";
 import { TicketType } from "../../types/ticketType";
 import api from "../api";
 
@@ -46,6 +47,15 @@ export const TicketService = {
     takeAction: async (data: { ticketId?: number, assigneeId?: string, issueTypeId?: number, escalatedTo?: string }, action: string): Promise<any> => {
         try {
             const response = await api.post(`/admin/api/Ticket/TicketAction?action=${action}`, data);
+            return response.data;
+        } catch (error) {
+            throw error;
+        }
+    },
+
+    getAllKnowledgeBaseArticles: async (): Promise<KnowledgeBaseArticle[]> => {
+        try {
+            const response = await api.get(`/admin/odata/KnowledgeBase`);
             return response.data;
         } catch (error) {
             throw error;

@@ -55,7 +55,7 @@ const KnowledgebasedModal: React.FC<KnowledgebasedModalProps> = ({ ticketId, onC
                     </div>
                 </div>
 
-                <div className='flex gap-2 items-center'>
+                {/* <div className='flex gap-2 items-center'>
                     <button className="flex items-center space-x-2 py-2 px-4 rounded-lg border hover:bg-gray-100">
                         <Eye className="w-4 h-4" />
                         <p className="text-xs">Preview</p>
@@ -64,7 +64,7 @@ const KnowledgebasedModal: React.FC<KnowledgebasedModalProps> = ({ ticketId, onC
                         <Save className="w-4 h-4" />
                         <p className="text-xs">Save Article</p>
                     </button>
-                </div>
+                </div> */}
             </div>
 
             <ArticleForm
