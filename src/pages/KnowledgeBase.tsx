@@ -9,6 +9,8 @@ import { AppDispatch, RootState } from '../Store/store';
 import { TicketService } from '../services/Ticket/TicketService';
 import { fetchKnowledgeBaseFailure, fetchKnowledgeBaseStart, fetchKnowledgeBaseSuccess } from '../Store/Ticket/KnowledgeBaseSlice';
 import Spinner from '../ui/Spinner';
+import FeaturedArticles from '../components/KnowledgeBase/FeaturedArticles';
+import { fetchFeaturedKnowledgeBaseSuccess } from '../Store/Ticket/FeaturedKnowledgeBaseSlice';
 
 const KnowledgeBase = () => {
     const navigate = useNavigate();
@@ -18,6 +20,7 @@ const KnowledgeBase = () => {
     const [searchTerm, setSearchTerm] = useState('');
     const [hasFetched, setHasFetched] = useState(false);
     const knowledgeBaseArticles = useSelector((state: RootState) => state.getKnowledgeBase).recordData;
+    const featuredKnowledgeBaseArticles = useSelector((state: RootState) => state.getFeaturedKnowledgeBase).recordData;
 
     const tabs = ['All Articles', 'Featured', 'Recently Updated'];
 
@@ -126,8 +129,10 @@ const KnowledgeBase = () => {
         dispatch(fetchKnowledgeBaseStart());
         try {
             const res = await TicketService.getAllKnowledgeBaseArticles();
+            const featured = await TicketService.getFeaturedArticles();
             console.log(res);
             dispatch(fetchKnowledgeBaseSuccess(res));
+            dispatch(fetchFeaturedKnowledgeBaseSuccess(featured));
         } catch (err: any) {
             console.log(err);
             dispatch(fetchKnowledgeBaseFailure(err.message));
@@ -153,7 +158,7 @@ const KnowledgeBase = () => {
 
     const getFilteredTicketsByTab = useCallback(() => {
         if (activeTab === 'All Articles') return filteredArticles;
-        if (activeTab === 'Featured') return filteredArticles.filter(article => article.isFavorite === true);
+        // if (activeTab === 'Featured') return filteredArticles.filter(article => article.isFeatured === true);
         if (activeTab === 'Recently Updated') {
             const oneWeekAgo = new Date(Date.now() - 1000 * 60 * 60 * 24 * 7);
             return filteredArticles.filter(article => {
@@ -165,14 +170,6 @@ const KnowledgeBase = () => {
     }, [activeTab, filteredArticles]);
 
     const finalArticles = getFilteredTicketsByTab();
-
-    // Get counts for each tab (after applying search)
-    // const featuredFilter = finalArticles.filter((article) => article.isFavorite === true);
-    // const recentlyUpdatedFilter = finalArticles.filter((article) => {
-    //     const updatedDate = new Date(article.updated);
-    //     const oneWeekAgo = new Date(Date.now() - 1000 * 60 * 60 * 24 * 7);
-    //     return updatedDate >= oneWeekAgo;
-    // })
 
     return (
         <div className="space-y-4 p-4  pb-10">
@@ -222,10 +219,19 @@ const KnowledgeBase = () => {
                         ))}
                     </div>
 
-                    <KnowledgeArticles
-                        knowledgeArticles={finalArticles}
-                        onArticleClick={() => { }}
-                    />
+                    {activeTab === 'All Articles' && (
+                        <KnowledgeArticles
+                            knowledgeArticles={finalArticles}
+                            onArticleClick={() => { }}
+                        />
+                    )}
+
+                    {activeTab === 'Featured' && (
+                        <FeaturedArticles
+                            knowledgeArticles={featuredKnowledgeBaseArticles}
+                            onArticleClick={() => { }}
+                        />
+                    )}
                 </div>
             </div>
 

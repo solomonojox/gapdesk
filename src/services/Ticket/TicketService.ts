@@ -61,4 +61,13 @@ export const TicketService = {
             throw error;
         }
     },
+
+    getFeaturedArticles: async (): Promise<KnowledgeBaseArticle[]> => {
+        try {
+            const response = await api.get(`/admin/odata/KnowledgeBase/Featured?$expand=knowledgebase`);
+            return response.data;
+        } catch (error) {
+            throw error;
+        }
+    }
 };

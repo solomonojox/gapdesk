@@ -32,4 +32,13 @@ export const KnowledgeBaseService = {
             throw error;
         }
     },
+
+    markAsFeatured: async (data: {knowledgeBaseId: number, isFeatured: boolean}) => {
+        try {
+            const response = await api.post(`/admin/api/Ticket/AddKnowledgeBaseFeatured`, data);
+            return response.data;
+        } catch (error) {
+            throw error;
+        }
+    },
 };

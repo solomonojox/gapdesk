@@ -67,6 +67,7 @@ const SupportTeamComponent: React.FC = () => {
                             elevation={4}
                             sx={{
                                 borderRadius: 3,
+                                boxShadow: 1,
                                 height: '100%',
                                 display: 'flex',
                                 flexDirection: 'column',

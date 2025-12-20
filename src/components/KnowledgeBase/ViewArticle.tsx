@@ -33,10 +33,10 @@ const ViewArticle = () => {
                 <div className="w-[70%] space-y-4 ">
                     <ArticleDetails article={article} />
 
-                    <ArticleHelpful />
+                    {/* <ArticleHelpful /> */}
                 </div>
                 <div className="w-[30%] space-y-4">
-                    <ArticleStat />
+                    {/* <ArticleStat /> */}
                     <RelatedArticles />
                 </div>
             </div>
