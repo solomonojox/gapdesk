@@ -1,5 +1,5 @@
 import React, { useState, useMemo } from 'react';
-import { Download, FileText, Printer, Plus, Edit, Trash2, Key, Upload } from 'lucide-react';
+import { Download, FileText, Printer, Plus, Edit, Trash2, Key, Upload, View } from 'lucide-react';
 import jsPDF from "jspdf";
 import html2canvas from "html2canvas";
 import { useRef } from "react";
@@ -179,12 +179,16 @@ const RoleLists: React.FC<ServiceRequestsProps> = ({ data = [], onOpenPermission
                                             onClick={() => { onEdit?.(role); setCreateMode?.(), setEditData?.(role); }}
                                         >
                                             <Edit className="w-4 h-4" />
+                                            Edit
                                         </button>
-                                        <button className="text-red-600 hover:text-red-800 flex items-center gap-1" onClick={() => onDelete?.(role.id)}>
+                                        {/* <button className="text-red-600 hover:text-red-800 flex items-center gap-1" onClick={() => onDelete?.(role.id)}>
                                             <Trash2 className="w-4 h-4" />
-                                        </button>
+                                        </button> */}
 
-                                        <button className="text-blue-600 hover:underline flex items-center gap-1" onClick={() => { onOpenPermissionsModal?.(); fetchePermissions?.(role.id); }}>View Permissions</button>
+                                        <button className="text-blue-600 hover:underline flex items-center gap-1" onClick={() => { onOpenPermissionsModal?.(); fetchePermissions?.(role.id); }}>
+                                            <View className="w-4 h-4" />
+                                            Permissions
+                                        </button>
                                     </div>
                                 </td>
                             </tr>

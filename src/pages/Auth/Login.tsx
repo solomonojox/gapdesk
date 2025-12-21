@@ -39,6 +39,7 @@ const Login = () => {
         // }
         toast.success(res.message)
         login(res.data.token);
+        localStorage.setItem("gapdesk_user_permissions", JSON.stringify(res.data.permissions))
         navigate('/dashboard')
       }
     } catch (err: any) {

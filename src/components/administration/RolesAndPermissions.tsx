@@ -96,7 +96,7 @@ const RolesAndPermissions = () => {
             //     return acc;
             // }, {});
 
-            setPermissionsData(res);
+            setPermissionsData(res.filter((item: any) => item.isAssignedToRole === true));
         } catch (error) {
             console.log(error);
         } finally {
