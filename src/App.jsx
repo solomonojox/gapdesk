@@ -3,6 +3,7 @@ import { BrowserRouter, useLocation } from "react-router-dom"
 import AllRoute from "./routes/AllRoute"
 import Sidebar from "./components/Sidebar";
 import Topbar from "./components/Topbar";
+import { SignalRProvider } from "./context/SignalRProvider";
 
 // Define all valid routes in your app
 const validRoutes = [
@@ -41,6 +42,20 @@ function AppWapper() {
   const toggleMobileSidebar = () => setIsMobileSidebarOpen(!isMobileSidebarOpen);
   const [isCollapsed, setIsCollapsed] = useState(false);
 
+  // Get domain from config
+  const getDomainName = () => {
+    return 'solmojak';
+  };
+
+  const token = localStorage.getItem('gapdesk_token');
+  console.log('🔑 Auth Token Status:', token ? 'Found ✅' : 'Missing ❌');
+
+  const signalRConfig = {
+    baseUrl: 'https://gapdesk-backend.onrender.com',
+    domainName: getDomainName(),
+    accessToken: token || undefined,
+  };
+
   // console.log(isCollapsed)
 
   const location = useLocation();
@@ -54,7 +69,7 @@ function AppWapper() {
   const shouldShowLayout = !isAuthRoute && isValidRoute;
 
   return (
-    <>
+    <SignalRProvider config={signalRConfig} autoConnect={true}>
       {shouldShowLayout && (
         <Sidebar
           isMobileSidebarOpen={isMobileSidebarOpen}
@@ -64,7 +79,7 @@ function AppWapper() {
         />
       )}
       <div className={`
-        transition-all duration-300 ease-in-out 
+        transition-all duration-300 ease-in-out
         ${shouldShowLayout && isCollapsed ? 'lg:ml-20' : shouldShowLayout && !isCollapsed ? 'lg:ml-[16rem]' : ''}
       `}>
         {shouldShowLayout && <div className="sticky top-0"><Topbar toggleMobileSidebar={toggleMobileSidebar} /></div>}
@@ -72,7 +87,7 @@ function AppWapper() {
           <AllRoute />
         </div>
       </div>
-    </>
+    </SignalRProvider>
   );
 }
 

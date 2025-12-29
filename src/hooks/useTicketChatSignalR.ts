@@ -1,10 +1,10 @@
 import { useState, useEffect, useRef, useCallback } from 'react';
 import { TicketSignalRService } from '../services/signalR';
-import { 
-  SignalRConfig, 
-  ConnectionState, 
-  ChatMessage, 
-  User, 
+import {
+  SignalRConfig,
+  ConnectionState,
+  ChatMessage,
+  User,
   SendMessagePayload
 } from '../types/signalr.types';
 
@@ -15,30 +15,31 @@ interface UseTicketChatSignalRReturn {
   currentUsers: User[]; // From "Notify" listener
   onlineUsers: User[]; // From "OnlineUsers" listener
   typingUserId?: string; // From "NotifyTypingToUser" listener (returns senderUserId)
-  
+
   // Actions
   startConnection: () => Promise<void>;
   stopConnection: () => Promise<void>;
   loadMessages: (recipientId: string, page?: number) => Promise<void>;
   sendMessage: (payload: SendMessagePayload) => Promise<void>;
   notifyTyping: (recipientId: string) => Promise<void>;
-  
+
   // Getters
   isConnected: boolean;
   getConnectionId: () => string | null;
   getQueueSize: () => number;
-  
+
   // Error
   error?: string;
 }
 
 export const useTicketChatSignalR = (config: SignalRConfig): UseTicketChatSignalRReturn => {
   const signalRServiceRef = useRef<TicketSignalRService | null>(null);
+  const lastTypingTimeRef = useRef<number>(0);
   const [connectionState, setConnectionState] = useState<ConnectionState>({
     isConnected: false,
     isConnecting: false,
   });
-  
+
   const [messages, setMessages] = useState<ChatMessage[]>([]);
   const [currentUsers, setCurrentUsers] = useState<User[]>([]); // From Notify
   const [onlineUsers, setOnlineUsers] = useState<User[]>([]); // From OnlineUsers
@@ -98,7 +99,7 @@ export const useTicketChatSignalR = (config: SignalRConfig): UseTicketChatSignal
     service.onNotifyTypingToUser((senderUserId: string) => {
       console.log('NotifyTypingToUser - Sender:', senderUserId);
       setTypingUserId(senderUserId);
-      
+
       // Auto-clear typing indicator after 3 seconds
       setTimeout(() => {
         setTypingUserId(undefined);
@@ -128,13 +129,13 @@ export const useTicketChatSignalR = (config: SignalRConfig): UseTicketChatSignal
     try {
       await signalRServiceRef.current!.startConnection();
       const connectionId = signalRServiceRef.current!.getConnectionId() || undefined;
-      
+
       setConnectionState({
         isConnected: true,
         isConnecting: false,
         connectionId,
       });
-      
+
       // Setup listeners after successful connection
       setupListeners();
     } catch (err) {
@@ -154,12 +155,12 @@ export const useTicketChatSignalR = (config: SignalRConfig): UseTicketChatSignal
 
     await service.stopConnection();
     cleanupListeners();
-    
+
     setConnectionState({
       isConnected: false,
       isConnecting: false,
     });
-    
+
     // Clear states
     setMessages([]);
     setCurrentUsers([]);
@@ -194,30 +195,39 @@ export const useTicketChatSignalR = (config: SignalRConfig): UseTicketChatSignal
     }
 
     // Debounce typing notifications
-    const lastTypingTimeRef = useRef<number>(0);
     const now = Date.now();
-    
+
     if (now - lastTypingTimeRef.current > 1000) {
       lastTypingTimeRef.current = now;
       await service.notifyTyping(recipientId);
     }
   }, []);
 
-  // Initialize on mount
   useEffect(() => {
-    const service = initializeService();
-    if (!service) return;
+    let isMounted = true;
 
-    // Auto-start connection if config is provided
-    if (config.baseUrl) {
-      startConnection();
-    }
+    const initialize = async () => {
+      const service = initializeService();
+      if (!service || !isMounted) return;
+
+      if (config.baseUrl) {
+        try {
+          await startConnection();
+        } catch (error) {
+          console.error('Failed to auto-start connection:', error);
+        }
+      }
+    };
+
+    initialize();
 
     return () => {
+      isMounted = false;
       cleanupListeners();
       stopConnection();
     };
-  }, [config.baseUrl, initializeService, startConnection, cleanupListeners, stopConnection]);
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, []); // Empty deps - run only once on mount
 
   return {
     // State
@@ -226,19 +236,19 @@ export const useTicketChatSignalR = (config: SignalRConfig): UseTicketChatSignal
     currentUsers,
     onlineUsers,
     typingUserId,
-    
+
     // Actions
     startConnection,
     stopConnection,
     loadMessages,
     sendMessage,
     notifyTyping,
-    
+
     // Getters
     isConnected: connectionState.isConnected,
     getConnectionId: () => signalRServiceRef.current?.getConnectionId() || null,
     getQueueSize: () => signalRServiceRef.current?.getQueueSize() || 0,
-    
+
     // Error
     error,
   };

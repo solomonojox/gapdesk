@@ -1,5 +1,5 @@
 import React, { useState, useCallback, useEffect, useRef } from 'react';
-import { useChatSignalR } from '../hooks/useChatSignalR';
+import { useSignalR } from '../context/SignalRProvider';
 import { SendMessagePayload, User, ChatMessage } from '../types/signalr.types';
 import '../ChatComponent.css';
 
@@ -11,33 +11,21 @@ const ChatComponent: React.FC = () => {
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const typingTimeoutRef = useRef<NodeJS.Timeout | null>(null);
 
-  // Get domain from current URL or config
-  const getDomainName = () => {
-    return window.location.hostname;
-  };
+  // Use the shared SignalR context
+  const chatSignalR = useSignalR();
 
-  const chatSignalR = useChatSignalR({
-    // baseUrl: import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000',
-    baseUrl: 'https://gapdesk-backend.onrender.com',
-    domainName: getDomainName(),
-    withCredentials: true,
-    automaticReconnect: true,
-    accessToken: localStorage.getItem('auth_token') || undefined,
-  });
-
-  // Auto-start connection on mount
+  // Connect when service is ready
   useEffect(() => {
-    chatSignalR.startConnection();
-    
-    return () => {
-      chatSignalR.stopConnection();
-    };
-  }, []);
+    if (chatSignalR.isReady && !chatSignalR.isConnected && !chatSignalR.connectionState.isConnecting) {
+      console.log('🔌 ChatComponent: Starting SignalR connection...');
+      chatSignalR.startConnection();
+    }
+  }, [chatSignalR.isReady]);
 
   // Scroll to bottom when new messages arrive
   useEffect(() => {
     scrollToBottom();
-  }, [chatSignalR.chatState.messages]);
+  }, [chatSignalR.messages]);
 
   const scrollToBottom = () => {
     messagesEndRef.current?.scrollIntoView({ behavior: 'smooth' });
@@ -46,22 +34,22 @@ const ChatComponent: React.FC = () => {
   // Handle typing indicator
   const handleTyping = useCallback(() => {
     if (!selectedRecipient || !isTyping) return;
-    
+
     chatSignalR.notifyTyping(selectedRecipient.id);
   }, [selectedRecipient, isTyping, chatSignalR]);
 
   // Handle message input change
   const handleMessageInputChange = (e: React.ChangeEvent<HTMLInputElement>) => {
     setMessageInput(e.target.value);
-    
+
     if (!isTyping) {
       setIsTyping(true);
     }
-    
+
     if (typingTimeoutRef.current) {
       clearTimeout(typingTimeoutRef.current);
     }
-    
+
     typingTimeoutRef.current = setTimeout(() => {
       setIsTyping(false);
     }, 1000);
@@ -89,37 +77,34 @@ const ChatComponent: React.FC = () => {
   // Handle user selection
   const handleSelectUser = (user: User) => {
     setSelectedRecipient(user);
-    chatSignalR.clearMessages();
     chatSignalR.loadMessages(user.id, 1);
   };
 
   // Load more messages
   const handleLoadMore = () => {
-    if (!selectedRecipient || !chatSignalR.chatState.hasMoreMessages) return;
-    
-    chatSignalR.loadMessages(selectedRecipient.id, chatSignalR.chatState.currentPage);
+    if (!selectedRecipient) return;
+
+    chatSignalR.loadMessages(selectedRecipient.id, 2);
   };
 
   // Format timestamp
   const formatTime = (date: Date) => {
-    return new Date(date).toLocaleTimeString([], { 
-      hour: '2-digit', 
-      minute: '2-digit' 
+    return new Date(date).toLocaleTimeString([], {
+      hour: '2-digit',
+      minute: '2-digit'
     });
   };
 
   // Check if user is typing
-  const isUserTyping = selectedRecipient 
-    ? chatSignalR.chatState.typingUsers.has(selectedRecipient.id)
-    : false;
+  const isUserTyping = selectedRecipient && chatSignalR.typingUserId === selectedRecipient.id;
 
   return (
     <div className="chat-container">
       {/* Connection Status */}
       <div className="connection-status">
-        <div className={`status-indicator ${chatSignalR.connectionState.isConnected ? 'connected' : 'disconnected'}`} />
+        <div className={`status-indicator ${chatSignalR.isConnected ? 'connected' : 'disconnected'}`} />
         <span>
-          {chatSignalR.connectionState.isConnected 
+          {chatSignalR.isConnected
             ? `Connected (${chatSignalR.connectionState.connectionId?.slice(0, 8)}...)`
             : 'Disconnected'}
         </span>
@@ -134,9 +119,9 @@ const ChatComponent: React.FC = () => {
       <div className="chat-layout">
         {/* User List Sidebar */}
         <div className="user-sidebar">
-          <h3>Online Users ({chatSignalR.chatState.onlineUsers.length})</h3>
+          <h3>Online Users ({chatSignalR.onlineUsers.length})</h3>
           <div className="user-list">
-            {chatSignalR.chatState.onlineUsers.map(user => (
+            {chatSignalR.onlineUsers.map((user: User) => (
               <div
                 key={user.id}
                 className={`user-item ${selectedRecipient?.id === user.id ? 'selected' : ''}`}
@@ -182,17 +167,16 @@ const ChatComponent: React.FC = () => {
 
               {/* Messages Container */}
               <div className="messages-container">
-                {chatSignalR.chatState.hasMoreMessages && (
-                  <button 
+                {chatSignalR.messages.length > 0 && (
+                  <button
                     className="load-more-btn"
                     onClick={handleLoadMore}
-                    disabled={chatSignalR.chatState.isLoadingMessages}
                   >
-                    {chatSignalR.chatState.isLoadingMessages ? 'Loading...' : 'Load more messages'}
+                    Load more messages
                   </button>
                 )}
 
-                {[...chatSignalR.chatState.messages]
+                {[...chatSignalR.messages]
                   .reverse()
                   .map((message) => (
                     <div
@@ -242,9 +226,9 @@ const ChatComponent: React.FC = () => {
       </div>
 
       {/* Error Display */}
-      {chatSignalR.connectionState.error && (
+      {chatSignalR.error && (
         <div className="error-message">
-          Error: {chatSignalR.connectionState.error}
+          Error: {chatSignalR.error}
         </div>
       )}
     </div>

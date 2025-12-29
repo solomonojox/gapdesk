@@ -21,31 +21,31 @@ export class TicketSignalRService {
   }
 
   private getHubUrl(): string {
-    // const baseUrl = this.config.baseUrl;
-    const baseUrl = 'https://gapdesk-backend.onrender.com';
-    // const domainName = encodeURIComponent(this.config.domainName);
-    const domainName = encodeURIComponent('solmojak'); // Temporary hardcode for testing
+    const baseUrl = this.config.baseUrl;
+    const domainName = encodeURIComponent(this.config.domainName);
     return `${baseUrl}/hubs/chat?x-domain=${domainName}`;
   }
 
   private initializeConnection(): void {
     const hubUrl = this.getHubUrl();
-    console.log(hubUrl);
-    console.log('started');
+    console.log('==== SignalR Connection Config ====');
+    console.log('Hub URL:', hubUrl);
+    console.log('Domain:', this.config.domainName);
+    console.log('Has Token:', !!this.config.accessToken);
+    console.log('===================================');
 
     const builder = new signalR.HubConnectionBuilder()
       .withUrl(hubUrl, {
-        // withCredentials: this.config.withCredentials || false,
-        accessTokenFactory: 
-        // this.config.accessToken
-        //   ? 
-          () => this.config.accessToken!,
-          // : undefined,
+        accessTokenFactory: this.config.accessToken
+          ? () => {
+              console.log('Providing access token to SignalR');
+              return this.config.accessToken!;
+            }
+          : undefined,
         headers: {
           'x-domain': this.config.domainName,
         },
         skipNegotiation: false,
-        // transport: signalR.HttpTransportType.WebSockets
       })
       .withAutomaticReconnect({
         nextRetryDelayInMilliseconds: retryContext => {
@@ -54,11 +54,10 @@ export class TicketSignalRService {
           return delays[retryContext.previousRetryCount] || 30000;
         }
       })
-      .configureLogging(signalR.LogLevel.Warning);
+      .configureLogging(signalR.LogLevel.Error); // Reduce log noise
 
     this.connection = builder.build();
     this.setupConnectionHandlers();
-    // console.log(this.connection);
   }
 
   private setupConnectionHandlers(): void {
@@ -84,35 +83,44 @@ export class TicketSignalRService {
     }
 
     if (this.isConnecting || this.connection.state === signalR.HubConnectionState.Connected) {
+      console.log('Connection already active or connecting, skipping...');
+      return;
+    }
+
+    if (this.connection.state === signalR.HubConnectionState.Connecting) {
+      console.log('Connection attempt already in progress, skipping...');
       return;
     }
 
     this.isConnecting = true;
 
     try {
-      const startCon = await this.connection.start();
-      console.log('SignalR Connection Started:', startCon);
-      console.log('SignalR Connected. Connection ID:', this.connection.connectionId);
+      await this.connection.start();
+      console.log('✅ SignalR Connected! Connection ID:', this.connection.connectionId);
       this.reconnectAttempts = 0;
 
       // Listen for "Notify" messages on connection (as per backend spec)
       this.setupDefaultListeners();
 
     } catch (err) {
-      console.error('SignalR Connection Error:', err);
+      console.error('❌ SignalR Connection Failed:', err);
 
-      if (this.reconnectAttempts < this.maxReconnectAttempts) {
-        this.reconnectAttempts++;
-        const delay = Math.min(1000 * Math.pow(2, this.reconnectAttempts), 30000);
-
-        console.log(`Retrying connection in ${delay}ms (attempt ${this.reconnectAttempts})`);
-
-        setTimeout(() => {
-          this.startConnection();
-        }, delay);
-      } else {
-        throw err;
+      // Check for common errors
+      if (err instanceof Error) {
+        if (err.message.includes('Failed to fetch')) {
+          console.error('Network Error: Cannot reach the server. Check:');
+          console.error('1. Is the backend server running?');
+          console.error('2. Is the URL correct?', this.getHubUrl());
+          console.error('3. CORS configured on backend?');
+          console.error('4. Is your auth token valid?');
+        }
       }
+
+      this.reconnectAttempts++;
+
+      // Don't manually retry - let withAutomaticReconnect handle it
+      // Manual retries were creating multiple connection instances
+      throw err;
     } finally {
       this.isConnecting = false;
     }

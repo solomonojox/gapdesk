@@ -1,10 +1,10 @@
 import React, { useState, useEffect, useRef, useCallback } from 'react';
-import { 
-  Send, 
-  Paperclip, 
-  Phone, 
-  MessageSquare, 
-  Clock, 
+import {
+  Send,
+  Paperclip,
+  Phone,
+  MessageSquare,
+  Clock,
   FileText,
   Loader2,
   Wifi,
@@ -12,7 +12,7 @@ import {
   Users
 } from 'lucide-react';
 import { WhatsApp } from '@mui/icons-material';
-import { useTicketChatSignalR } from '../../../hooks/useTicketChatSignalR';
+import { useSignalR } from '../../../context/SignalRProvider';
 import { SendMessagePayload, ChatMessage, User } from '../../../types/signalr.types';
 import { ApiUrl } from '../../../config/apiUrl';
 
@@ -37,7 +37,6 @@ const TicketChatInterface: React.FC<TicketChatInterfaceProps> = ({
   const lastTypingRef = useRef<number>(0);
   const [hasMoreMessages, setHasMoreMessages] = useState(true);
 
-  // SignalR Configuration
   const signalRConfig = {
     // baseUrl: import.meta.env.VITE_API_BASE_URL || 'http://localhost:5000',
     baseUrl: ApiUrl,
@@ -47,6 +46,7 @@ const TicketChatInterface: React.FC<TicketChatInterfaceProps> = ({
     accessToken: localStorage.getItem("gapdesk_token") || '',
   };
 
+  const chatSignalR = useSignalR();
   const {
     messages,
     currentUsers,
@@ -54,6 +54,7 @@ const TicketChatInterface: React.FC<TicketChatInterfaceProps> = ({
     typingUserId,
     connectionState,
     isConnected,
+    isReady,
     startConnection,
     stopConnection,
     loadMessages,
@@ -61,16 +62,14 @@ const TicketChatInterface: React.FC<TicketChatInterfaceProps> = ({
     notifyTyping,
     error,
     getQueueSize,
-  } = useTicketChatSignalR(signalRConfig);
+  } = chatSignalR;
 
-  // Auto-start connection on mount
   useEffect(() => {
-    startConnection();
-    
-    return () => {
-      stopConnection();
-    };
-  }, []);
+    if (isReady && !isConnected && !connectionState.isConnecting) {
+      console.log('🔌 TicketChatInterface: Starting SignalR connection...');
+      startConnection();
+    }
+  }, [isReady]);
 
   // Load initial messages when connected
   useEffect(() => {
@@ -99,18 +98,18 @@ const TicketChatInterface: React.FC<TicketChatInterfaceProps> = ({
   const handleMessageInputChange = (e: React.ChangeEvent<HTMLTextAreaElement>) => {
     const value = e.target.value;
     setMessage(value);
-    
+
     // Handle typing indicator
     if (value.trim() && !isTyping) {
       setIsTyping(true);
       handleTypingNotification();
     }
-    
+
     // Clear typing timeout
     if (typingTimeoutRef.current) {
       clearTimeout(typingTimeoutRef.current);
     }
-    
+
     // Set timeout to clear typing indicator
     typingTimeoutRef.current = setTimeout(() => {
       if (isTyping) {
@@ -141,10 +140,10 @@ const TicketChatInterface: React.FC<TicketChatInterfaceProps> = ({
     try {
       await sendSignalRMessage(payload);
       setMessage('');
-      
+
       // Clear typing indicator
       setIsTyping(false);
-      
+
       if (typingTimeoutRef.current) {
         clearTimeout(typingTimeoutRef.current);
       }
@@ -163,7 +162,7 @@ const TicketChatInterface: React.FC<TicketChatInterfaceProps> = ({
 
   const handleLoadMore = async () => {
     if (!hasMoreMessages) return;
-    
+
     try {
       await loadMessages(recipientId, currentPage + 1);
       setCurrentPage(prev => prev + 1);
@@ -219,7 +218,7 @@ const TicketChatInterface: React.FC<TicketChatInterfaceProps> = ({
               <p className="text-xs text-gray-500">Ticket #{ticketId}</p>
             </div>
           </div>
-          
+
           <div className="flex items-center space-x-4">
             {/* User Stats */}
             <div className="flex items-center space-x-2 text-sm text-gray-600">
@@ -227,7 +226,7 @@ const TicketChatInterface: React.FC<TicketChatInterfaceProps> = ({
               <span>{currentUsers.length} users</span>
               <span className="text-green-600">{onlineUsers.length} online</span>
             </div>
-            
+
             {/* Connection Status */}
             <div className="flex items-center space-x-2">
               {connectionState.isConnecting ? (
@@ -268,7 +267,7 @@ const TicketChatInterface: React.FC<TicketChatInterfaceProps> = ({
               )}
             </div>
           </div>
-          
+
           {isRecipientTyping && (
             <div className="flex items-center space-x-2 text-sm text-gray-600">
               <div className="flex space-x-1">
@@ -401,21 +400,21 @@ const TicketChatInterface: React.FC<TicketChatInterfaceProps> = ({
         {/* Action Buttons */}
         <div className="flex items-center justify-between mt-4">
           <div className="flex items-center space-x-1">
-            <button 
+            <button
               className="flex items-center space-x-1 px-2 py-2 text-gray-600 hover:text-gray-800 hover:bg-gray-100 rounded-lg transition-colors duration-200 border disabled:opacity-50 disabled:cursor-not-allowed"
               disabled={!isConnected}
             >
               <Paperclip className="h-4 w-4" />
               <span className="text-xs">Attach File</span>
             </button>
-            <button 
+            <button
               className="flex items-center space-x-1 px-2 py-2 text-green-600 bg-green-50 hover:bg-green-100 rounded-lg transition-colors duration-200 border disabled:opacity-50 disabled:cursor-not-allowed"
               disabled={!isConnected}
             >
               <Phone className="h-4 w-4" />
               <span className="text-xs">Call Customer</span>
             </button>
-            <button 
+            <button
               className="flex items-center space-x-0 px-2 py-1 bg-green-700 text-white hover:bg-green-500 rounded-lg transition-colors duration-200 disabled:opacity-50 disabled:cursor-not-allowed"
               disabled={!isConnected}
             >
@@ -426,13 +425,13 @@ const TicketChatInterface: React.FC<TicketChatInterfaceProps> = ({
             </button>
           </div>
           <div className="flex items-center space-x-1">
-            <button 
+            <button
               className="px-4 py-1 text-gray-600 hover:text-gray-800 hover:bg-gray-100 rounded-lg transition-colors duration-200 border disabled:opacity-50 disabled:cursor-not-allowed"
               disabled={!isConnected}
             >
               <span className="text-xs">Save Draft</span>
             </button>
-            <button 
+            <button
               onClick={sendMessage}
               disabled={!message.trim() || !isConnected}
               className="flex items-center gap-2 px-4 py-2 text-white hover:bg-blue-600 rounded-lg transition-colors duration-200 bg-blue-500 disabled:opacity-50 disabled:cursor-not-allowed"
@@ -452,7 +451,7 @@ const TicketChatInterface: React.FC<TicketChatInterfaceProps> = ({
               <WifiOff className="h-5 w-5 mr-2" />
               <span className="text-sm">{error}</span>
             </div>
-            <button 
+            <button
               onClick={startConnection}
               className="ml-4 text-sm text-red-600 hover:text-red-800 underline"
             >
