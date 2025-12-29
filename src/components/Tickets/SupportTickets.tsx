@@ -441,12 +441,12 @@ const SupportTickets = ({
                             </div>
 
                             {/* Subject */}
-                            <h3
-                                className="mt-3 text-lg font-semibold text-gray-900 cursor-pointer hover:text-primary transition-colors"
-                                onClick={() => navigate(`/tickets/${ticket.TicketId}`)}
+                            <span
+                                className="mt-4 text-lg font-semibold text-gray-900 cursor-pointer hover:text-primary transition-colors"
+                                onClick={() => navigate(`/tickets/${ticket.TicketId}`, { state: { ApplicationUserId: ticket.ApplicationUserId } })}
                             >
                                 {ticket.Subject}
-                            </h3>
+                            </span>
 
                             {/* Meta Info */}
                             <div className="mt-3 flex flex-wrap items-center gap-4 text-xs text-gray-500">

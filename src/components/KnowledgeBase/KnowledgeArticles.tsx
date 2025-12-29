@@ -32,7 +32,8 @@ const KnowledgeArticles = ({ knowledgeArticles = [], onArticleClick }: Props) =>
                             <div className="flex items-center gap-2 mb-2">
                                 {article.isFavorite && <Star className="w-4 h-4 text-yellow-600" />}
                                 <div
-                                    className={`px-2 border flex items-center gap-1 rounded-lg text-xs py-0.5 bg-primary/60 text-white`}
+                                    className={`px-2 border flex items-center gap-1 rounded-lg text-xs py-0.5 bg-primary/60 text-white cursor-pointer`}
+                                    onClick={() => handleViewArticle(article)}
                                 >
                                     {article.title}
                                 </div>
@@ -48,9 +49,9 @@ const KnowledgeArticles = ({ knowledgeArticles = [], onArticleClick }: Props) =>
                                 onClick={() => handleViewArticle(article)}
                             />
                         </div>
-                        <div className='flex'>
+                        {/* <div className='flex'>
                             <p className="font-medium cursor-pointer" onClick={() => handleViewArticle(article)}>{article.subject}</p>
-                        </div>
+                        </div> */}
                         <p className="text-xs text-gray-400 w-[80%]">{article.description}</p>
 
                         <div className="flex items-center justify-between border-b py-3">
@@ -71,14 +72,14 @@ const KnowledgeArticles = ({ knowledgeArticles = [], onArticleClick }: Props) =>
                             </div>
 
                             <div className="flex items-center gap-2">
-                                <div className="text-xs flex items-center gap-1">
+                                {/* <div className="text-xs flex items-center gap-1">
                                     <Eye className='w-3 h-3' />
                                     <p>{article.views}</p>
                                 </div>
                                 <div className="text-xs flex items-center gap-1">
                                     <ThumbsUp className='w-3 h-3' />
                                     <p>{article.views}</p>
-                                </div>
+                                </div> */}
                                 {/* <p className="text-green-600 text-xs">{article.percentHelp}% helpful</p> */}
                             </div>
                         </div>
