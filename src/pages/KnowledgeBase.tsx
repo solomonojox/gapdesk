@@ -22,7 +22,9 @@ const KnowledgeBase = () => {
     const knowledgeBaseArticles = useSelector((state: RootState) => state.getKnowledgeBase).recordData;
     const featuredKnowledgeBaseArticles = useSelector((state: RootState) => state.getFeaturedKnowledgeBase).recordData;
 
-    const tabs = ['All Articles', 'Featured', 'Recently Updated'];
+    const tabs = ['All Articles', 'Featured', 
+        // 'Recently Updated'
+    ];
 
     const handleSetActiveTab = (tab: string) => {
         setActiveTab(tab);

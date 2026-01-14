@@ -24,6 +24,7 @@ import ForgotPassword from '../pages/Auth/ForgotPassword';
 import ResetPassword from '../pages/Auth/ResetPassword';
 import AddNewUserPassword from '../pages/Auth/AddNewUserPassword';
 import SupportTeamComponent from '../pages/SupportTeamComponent';
+import ChatComponent from '../components/ChatComponent';
 
 const ProtectedRoute = ({ children }: { children: React.ReactNode }) => {
   const token = localStorage.getItem('gapdesk_token');
@@ -66,6 +67,7 @@ const AllRoute = () => {
 
       <Route path="/reports" element={<ProtectedRoute><Reports /></ProtectedRoute>} />
       <Route path="/settings" element={<ProtectedRoute><Settings /></ProtectedRoute>} />
+      <Route path="/chat" element={<ProtectedRoute><ChatComponent /></ProtectedRoute>} />
     </Routes>
   );
 };

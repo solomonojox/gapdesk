@@ -4,8 +4,16 @@ import CustomerDetails from './Coversation/CustomerDetails'
 import TicketChatInterface from './Coversation/TicketChatInterface'
 import TicketActions from './Coversation/TicketActions'
 import { ArrowLeft } from 'lucide-react'
+import { useAuth } from '../../context/useAuth'
+import { User } from '../../types/signalr.types'
+import { useLocation, useParams, useSearchParams } from 'react-router-dom'
 
 const Conversation = () => {
+    const location = useLocation();
+    const { ApplicationUserId } = location.state || '';
+    const { user } = useAuth();
+    const { ticketId } = useParams();
+
     return (
         <div >
             <div className="flex items-center mb-6 p-4 gap-10">
@@ -26,7 +34,12 @@ const Conversation = () => {
 
             <div className='flex gap-4'>
                 <div className="rounded-lg border p-4 w-[70%] ">
-                    <TicketChatInterface />
+                    <TicketChatInterface
+                        ticketId={ticketId!}
+                        currentUser={{ id: user?.id, name: user?.fullName, role: user?.role } as User}
+                        recipientId={ApplicationUserId}
+                        recipientName="You that im"
+                    />
                 </div>
                 <div className="w-[30%] space-y-4">
                     <CustomerDetails />

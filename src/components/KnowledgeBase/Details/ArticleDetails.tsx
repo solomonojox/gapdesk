@@ -5,7 +5,7 @@ import { KnowledgeBaseService } from '../../../services/knowledgeBase';
 import Spinner from '../../../ui/Spinner';
 
 interface ArticleDetailsProps {
-  article: KnowledgeBaseArticle;
+  article: any;
 }
 
 const ArticleDetails: React.FC<ArticleDetailsProps> = ({ article }) => {
