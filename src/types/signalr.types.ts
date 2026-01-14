@@ -10,6 +10,7 @@ export interface User {
 
 export interface ChatMessage {
   id: string;
+  messageId: string;
   senderId: string;
   receiverId: string;
   content: string;

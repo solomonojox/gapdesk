@@ -121,9 +121,9 @@ const ChatComponent: React.FC = () => {
         <div className="user-sidebar">
           <h3>Online Users ({chatSignalR.onlineUsers.length})</h3>
           <div className="user-list">
-            {chatSignalR.onlineUsers.map((user: User) => (
+            {chatSignalR.onlineUsers.map((user: User,index : number) => (
               <div
-                key={user.id}
+                key={user.id+'-'+index}
                 className={`user-item ${selectedRecipient?.id === user.id ? 'selected' : ''}`}
                 onClick={() => handleSelectUser(user)}
               >
@@ -180,7 +180,7 @@ const ChatComponent: React.FC = () => {
                   .reverse()
                   .map((message) => (
                     <div
-                      key={message.id}
+                      key={message.messageId}
                       className={`message ${message.senderId === currentUser?.id ? 'sent' : 'received'}`}
                     >
                       <div className="message-content">

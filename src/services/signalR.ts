@@ -185,6 +185,7 @@ export class TicketSignalRService {
 
   public async sendMessage(payload: SendMessagePayload): Promise<void> {
     // According to backend spec: SendMessage({ receiverId, content, isRead, ticketId })
+    console.log("SENDING MESSAGE TO THE SERVER : ",payload);
     return await this.invoke('SendMessage', payload);
   }
 

@@ -68,6 +68,7 @@ const TicketChatInterface: React.FC<TicketChatInterfaceProps> = ({
     if (isReady && !isConnected && !connectionState.isConnecting) {
       console.log('🔌 TicketChatInterface: Starting SignalR connection...');
       startConnection();
+      setTimeout(loadInitialMessages,3000);
     }
   }, [isReady]);
 
@@ -315,18 +316,22 @@ const TicketChatInterface: React.FC<TicketChatInterfaceProps> = ({
         ) : (
           [...messages]
             .sort((a, b) => {
-              const dateA = new Date(a.createdAt);
-              const dateB = new Date(b.createdAt);
+              // const dateA = new Date(a.createdAt);
+              // const dateB = new Date(b.createdAt);
+
+              const dateA = new Date();
+              const dateB = new Date();
               return dateA.getTime() - dateB.getTime();
             })
             .map((msg, index, array) => {
               // Group messages by date
-              const currentDate = formatDate(msg.createdAt);
-              const prevDate = index > 0 ? formatDate(array[index - 1].createdAt) : null;
+              // const currentDate = formatDate(msg.createdAt);
+              const currentDate = formatDate(new Date());
+              const prevDate = index > 0 ? formatDate(new Date()) : null;
               const showDate = currentDate !== prevDate;
 
               return (
-                <React.Fragment key={msg.id}>
+                <React.Fragment key={msg.id+"-"+index}>
                   {/* Date Separator */}
                   {showDate && (
                     <div className="flex justify-center my-4">
@@ -343,15 +348,15 @@ const TicketChatInterface: React.FC<TicketChatInterfaceProps> = ({
                       <div className={`flex items-center space-x-2 mb-1 ${msg.senderId === currentUser.id ? 'justify-end' : 'justify-start'}`}>
                         <div className={`flex items-center space-x-2 ${msg.senderId === currentUser.id ? 'flex-row-reverse space-x-reverse' : ''}`}>
                           <div className={`w-8 h-8 rounded-full flex items-center justify-center text-white text-sm font-medium ${msg.senderId === currentUser.id ? 'bg-blue-500' : 'bg-gray-500'}`}>
-                            {msg.sender ? getInitials(msg.sender.name) : '??'}
+                            {currentUser.email?.toLocaleUpperCase()[0]??"N/A"}
                           </div>
                           <div className={`text-sm ${msg.senderId === currentUser.id ? 'text-right' : 'text-left'}`}>
                             <p className="font-medium text-gray-900">
-                              {msg.senderId === currentUser.id ? 'You' : (msg.sender?.name || 'Unknown')}
+                              {msg.senderId === currentUser.id ? 'You' :  'Unknown'}
                             </p>
                             <p className="text-gray-500 flex items-center space-x-1 text-xs">
                               <Clock className="h-3 w-3" />
-                              <span>{formatTime(msg.createdAt)}</span>
+                              <span>{formatTime(new Date())}</span>
                               {msg.isRead && <span className="text-blue-500">✓✓</span>}
                             </p>
                           </div>

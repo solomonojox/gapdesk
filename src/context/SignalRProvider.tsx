@@ -174,6 +174,7 @@ export const SignalRProvider: React.FC<SignalRProviderProps> = ({
     if (!service || !service.isConnected()) {
       throw new Error('Not connected to server');
     }
+    console.log("LOADING MESSAGES FROM THE SERVER");
     return await service.loadMessages(recipientId, page);
   };
 
