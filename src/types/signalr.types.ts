@@ -24,10 +24,10 @@ export interface ChatMessage {
 
 // Matching backend SendMessage payload structure
 export interface SendMessagePayload {
-  receiverId: string;
+  receiverId: string | null;
   content: string;
   isRead: boolean;
-  ticketId: string | null;
+  ticketId: number;
 }
 
 export interface SignalRConfig {

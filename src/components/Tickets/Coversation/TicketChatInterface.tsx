@@ -135,7 +135,7 @@ const TicketChatInterface: React.FC<TicketChatInterfaceProps> = ({
       receiverId: recipientId,
       content: message,
       isRead: false,
-      ticketId,
+      ticketId: parseInt(ticketId),
     };
 
     try {

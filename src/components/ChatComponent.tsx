@@ -63,7 +63,7 @@ const ChatComponent: React.FC = () => {
       receiverId: selectedRecipient.id,
       content: messageInput,
       isRead: false,
-      ticketId: null,
+      ticketId:0, // ENSURE TO UPDATE THIS TO BE DYNAMIC
     };
 
     try {
